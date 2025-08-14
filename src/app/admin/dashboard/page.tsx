@@ -79,25 +79,25 @@ export default function Dashboard() {
             <span className="sr-only">TradeFlow</span>
           </Link>
           <Link
-            href="#"
+            href="/admin/dashboard"
             className="text-foreground transition-colors hover:text-foreground"
           >
             Dashboard
           </Link>
           <Link
-            href="#"
+            href="/admin/orders"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Orders
           </Link>
           <Link
-            href="#"
+            href="/admin/products"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Products
           </Link>
           <Link
-            href="#"
+            href="/admin/customers"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Customers
@@ -129,23 +129,23 @@ export default function Dashboard() {
                 <Package2 className="h-6 w-6" />
                 <span className="sr-only">TradeFlow</span>
               </Link>
-              <Link href="#" className="hover:text-foreground">
+              <Link href="/admin/dashboard" className="hover:text-foreground">
                 Dashboard
               </Link>
               <Link
-                href="#"
+                href="/admin/orders"
                 className="text-muted-foreground hover:text-foreground"
               >
                 Orders
               </Link>
               <Link
-                href="#"
+                href="/admin/products"
                 className="text-muted-foreground hover:text-foreground"
               >
                 Products
               </Link>
               <Link
-                href="#"
+                href="/admin/customers"
                 className="text-muted-foreground hover:text-foreground"
               >
                 Customers
