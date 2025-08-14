@@ -5,6 +5,7 @@ import {
   Menu,
   Package2,
   Search,
+  MoreHorizontal,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,6 +69,18 @@ const customers = [
         spent: "$450.00",
     },
 ];
+
+const getStatusVariant = (status: string) => {
+    switch (status) {
+        case "Approved":
+        case "Active":
+            return "default";
+        case "Pending":
+            return "secondary";
+        default:
+            return "outline";
+    }
+}
 
 
 export default function CustomersPage() {
@@ -203,16 +216,13 @@ export default function CustomersPage() {
                     <TableHeader>
                     <TableRow>
                         <TableHead>Customer</TableHead>
-                        <TableHead className="hidden xl:table-column">
-                        Type
-                        </TableHead>
-                        <TableHead className="hidden xl:table-column">
-                        Status
-                        </TableHead>
-                        <TableHead className="hidden md:table-cell lg:hidden xl:table-column">
-                        Date
-                        </TableHead>
+                        <TableHead className="hidden sm:table-cell">Type</TableHead>
+                        <TableHead className="hidden sm:table-cell">Status</TableHead>
+                        <TableHead className="hidden md:table-cell">Date</TableHead>
                         <TableHead className="text-right">Amount Spent</TableHead>
+                         <TableHead>
+                            <span className="sr-only">Actions</span>
+                        </TableHead>
                     </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -224,18 +234,39 @@ export default function CustomersPage() {
                                     {customer.email}
                                 </div>
                                 </TableCell>
-                                <TableCell className="hidden xl:table-column">
+                                <TableCell className="hidden sm:table-cell">
                                  {customer.type}
                                 </TableCell>
-                                <TableCell className="hidden xl:table-column">
-                                <Badge className="text-xs" variant={customer.status === "Approved" || customer.status === "Active" ? "default" : "outline"}>
-                                    {customer.status}
-                                </Badge>
+                                <TableCell className="hidden sm:table-cell">
+                                    <Badge variant={getStatusVariant(customer.status)}>
+                                        {customer.status}
+                                    </Badge>
                                 </TableCell>
-                                <TableCell className="hidden md:table-cell lg:hidden xl:table-column">
+                                <TableCell className="hidden md:table-cell">
                                  {customer.date}
                                 </TableCell>
                                 <TableCell className="text-right">{customer.spent}</TableCell>
+                                <TableCell>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            {customer.status === "Pending" ? (
+                                                <>
+                                                <DropdownMenuItem>Approve</DropdownMenuItem>
+                                                <DropdownMenuItem className="text-destructive">Reject</DropdownMenuItem>
+                                                </>
+                                            ) : (
+                                                <DropdownMenuItem>View Details</DropdownMenuItem>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
