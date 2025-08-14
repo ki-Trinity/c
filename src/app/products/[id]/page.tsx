@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -26,6 +27,9 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import { useCart } from '@/context/CartContext';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import SellerChat from '@/components/SellerChat';
+
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
     const fullStars = Math.floor(rating);
@@ -149,10 +153,20 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                 <Tag className="h-6 w-6 text-primary" />
                 <p>Category: <Badge variant="outline">{product.category}</Badge> / <Badge variant="outline">{product.subcategory}</Badge></p>
             </div>
-             <Button variant="link" className="p-0 h-auto">
-                <MessageSquare className="mr-2 h-4 w-4" />
-                Contact Seller
-            </Button>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="link" className="p-0 h-auto">
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        Contact Seller
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Chat with {product.seller.name}</DialogTitle>
+                    </DialogHeader>
+                    <SellerChat sellerName={product.seller.name} />
+                </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>
