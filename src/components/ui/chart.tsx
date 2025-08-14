@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -369,4 +370,5 @@ export {
   ChartYAxis,
   ChartXAxis,
   ChartGrid,
+  type ChartConfig,
 }
