@@ -10,6 +10,7 @@ import ProductCard from "@/components/ProductCard";
 import type { Order } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 
 const orders: Order[] = [
     {
@@ -39,7 +40,7 @@ const getStatusVariant = (status: Order['status']) => {
 }
 
 export default function AccountPage() {
-    const isLoggedIn = false; // Simulate not logged in
+    const isLoggedIn = true; // Simulate logged in
 
     if (!isLoggedIn) {
         return (
@@ -103,29 +104,66 @@ export default function AccountPage() {
                                 </div>
                             </CardContent>
                         </Card>
-                         <Card>
-                            <CardHeader>
-                                <CardTitle>Change Password</CardTitle>
-                                <CardDescription>For your security, we recommend choosing a strong password.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="current-password">Current Password</Label>
-                                    <Input id="current-password" type="password" />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="new-password">New Password</Label>
-                                    <Input id="new-password" type="password" />
-                                </div>
-                                 <div className="space-y-2">
-                                    <Label htmlFor="confirm-password">Confirm New Password</Label>
-                                    <Input id="confirm-password" type="password" />
-                                </div>
-                                <div className="flex justify-end">
-                                    <Button>Update Password</Button>
-                                </div>
-                            </CardContent>
-                        </Card>
+                         <div className="space-y-8">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Change Password</CardTitle>
+                                    <CardDescription>For your security, we recommend choosing a strong password.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-6">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="current-password">Current Password</Label>
+                                        <Input id="current-password" type="password" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="new-password">New Password</Label>
+                                        <Input id="new-password" type="password" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="confirm-password">Confirm New Password</Label>
+                                        <Input id="confirm-password" type="password" />
+                                    </div>
+                                    <div className="flex justify-end">
+                                        <Button>Update Password</Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Notification Settings</CardTitle>
+                                    <CardDescription>Manage how you receive notifications.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <Label htmlFor="order-updates" className="flex flex-col space-y-1">
+                                            <span>Order Status Updates</span>
+                                            <span className="font-normal leading-snug text-muted-foreground">
+                                                Receive updates about your order status.
+                                            </span>
+                                        </Label>
+                                        <Switch id="order-updates" defaultChecked />
+                                    </div>
+                                     <div className="flex items-center justify-between">
+                                        <Label htmlFor="promotions" className="flex flex-col space-y-1">
+                                            <span>Promotions & Offers</span>
+                                            <span className="font-normal leading-snug text-muted-foreground">
+                                                Get notified about our latest deals.
+                                            </span>
+                                        </Label>
+                                        <Switch id="promotions" />
+                                    </div>
+                                     <div className="flex items-center justify-between">
+                                        <Label htmlFor="security-alerts" className="flex flex-col space-y-1">
+                                            <span>Security Alerts</span>
+                                            <span className="font-normal leading-snug text-muted-foreground">
+                                                Get alerts for new logins or password changes.
+                                            </span>
+                                        </Label>
+                                        <Switch id="security-alerts" defaultChecked />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                         </div>
                     </div>
                 </TabsContent>
                 
