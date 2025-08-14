@@ -9,12 +9,21 @@ import Image from 'next/image';
 import { CreditCard } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function CheckoutPage() {
-  const { cartItems } = useCart();
+  const { cartItems, clearCart } = useCart();
+  const router = useRouter();
   const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shipping = cartItems.length > 0 ? 5.00 : 0;
   const total = subtotal + shipping;
+
+  const handlePlaceOrder = () => {
+    // In a real app, you'd process the payment and create an order here.
+    const orderId = `ORDER-${Math.floor(Math.random() * 90000) + 10000}`;
+    clearCart();
+    router.push(`/checkout/success?orderId=${orderId}`);
+  };
 
   if (cartItems.length === 0) {
     return (
@@ -149,7 +158,7 @@ export default function CheckoutPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button size="lg" className="w-full">
+              <Button size="lg" className="w-full" onClick={handlePlaceOrder}>
                 Place Order
               </Button>
             </CardFooter>
