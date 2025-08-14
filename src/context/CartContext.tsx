@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
@@ -62,9 +63,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     setCartItems(prevItems =>
       prevItems.map(item =>
         item.product.id === productId
-          ? { ...item, quantity: Math.max(0, quantity) }
+          ? { ...item, quantity: Math.max(1, quantity) } // Ensure quantity doesn't go below 1
           : item
-      ).filter(item => item.quantity > 0)
+      )
     );
   };
 
