@@ -4,6 +4,7 @@ import { Search, ChevronDown, Clock } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { products, categories } from "@/lib/data";
 import FlashSaleTimer from "@/components/FlashSaleTimer";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -72,12 +73,12 @@ export default function Home() {
            <h2 className="text-3xl font-bold font-headline text-center mb-8">Shop by Category</h2>
            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {categories.map((category) => (
-              <div key={category.id} className="group text-center">
-                <div className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center justify-center aspect-square transition-transform duration-300 group-hover:scale-105 group-hover:shadow-xl">
+              <Link key={category.id} href={`/products?category=${encodeURIComponent(category.name)}`} className="group text-center">
+                <div className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center justify-center aspect-square transition-transform duration-300 group-hover:scale-105 group-hover:shadow-xl h-full">
                   <div className="text-4xl mb-2 text-primary">{category.icon}</div>
-                  <h3 className="font-semibold text-foreground">{category.name}</h3>
+                  <h3 className="font-semibold text-foreground mt-auto">{category.name}</h3>
                 </div>
-              </div>
+              </Link>
             ))}
            </div>
         </div>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { products, categories } from '@/lib/data';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
@@ -35,9 +36,12 @@ const StarRatingFilter = ({ selected, onSelect }: { selected: number, onSelect: 
 }
 
 export default function ProductsPage() {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get('category');
+  
   const [filteredProducts, setFilteredProducts] = useState(products);
   const [sortOption, setSortOption] = useState('popularity');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(initialCategory ? [initialCategory] : []);
   const [priceRange, setPriceRange] = useState([0, 1500]);
   const [rating, setRating] = useState(0);
 
@@ -81,9 +85,16 @@ export default function ProductsPage() {
   };
   
   // Call filter change on dependency update
-  useState(() => {
+  useEffect(() => {
     handleFilterChange();
-  });
+  }, [selectedCategories, priceRange, rating, sortOption]);
+
+  useEffect(() => {
+    const categoryFromURL = searchParams.get('category');
+    if (categoryFromURL && !selectedCategories.includes(categoryFromURL)) {
+        setSelectedCategories([categoryFromURL]);
+    }
+  }, [searchParams]);
 
 
   const handleCategoryToggle = (category: string) => {
@@ -118,9 +129,9 @@ export default function ProductsPage() {
             <CardHeader>
                 <CardTitle>Price Range</CardTitle>
             </CardHeader>
-            <CardContent className="px-4">
+            <CardContent className="px-4 pt-4">
                 <Slider
-                    defaultValue={[0, maxPrice]}
+                    value={priceRange}
                     min={0}
                     max={maxPrice}
                     step={10}
@@ -141,8 +152,6 @@ export default function ProductsPage() {
                <StarRatingFilter selected={rating} onSelect={setRating} />
             </CardContent>
         </Card>
-
-        <Button onClick={handleFilterChange} className="w-full">Apply Filters</Button>
     </div>
   );
 
