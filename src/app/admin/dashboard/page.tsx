@@ -104,6 +104,12 @@ export default function Dashboard() {
             Customers
           </Link>
           <Link
+            href="/admin/categories"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Categories
+          </Link>
+          <Link
             href="#"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -150,6 +156,12 @@ export default function Dashboard() {
                 className="text-muted-foreground hover:text-foreground"
               >
                 Customers
+              </Link>
+              <Link
+                href="/admin/categories"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Categories
               </Link>
               <Link
                 href="#"
