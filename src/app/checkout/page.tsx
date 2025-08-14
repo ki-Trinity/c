@@ -1,22 +1,37 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { products } from '@/lib/data';
-import type { CartItem } from '@/lib/types';
 import Image from 'next/image';
-import { CreditCard, Truck } from 'lucide-react';
-
-const cartItems: CartItem[] = [
-  { product: products[0], quantity: 1 },
-  { product: products[1], quantity: 2 },
-];
-const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-const shipping = 5.00;
-const total = subtotal + shipping;
+import { CreditCard } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import Link from 'next/link';
 
 export default function CheckoutPage() {
+  const { cartItems } = useCart();
+  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const shipping = cartItems.length > 0 ? 5.00 : 0;
+  const total = subtotal + shipping;
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-12 text-center">
+        <h1 className="text-3xl font-bold font-headline mb-4">Checkout</h1>
+        <Card className="max-w-md mx-auto">
+            <CardContent className="p-8">
+                <p className="text-xl text-muted-foreground mb-4">Your cart is empty.</p>
+                <Button asChild>
+                    <Link href="/">Continue Shopping</Link>
+                </Button>
+            </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold font-headline mb-8 text-center">Checkout</h1>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -26,6 +25,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { useCart } from '@/context/CartContext';
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
     const fullStars = Math.floor(rating);
@@ -52,10 +52,15 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const product = products.find((p) => p.id === params.id);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(product?.variants.size?.[0]);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(product?.variants.color?.[0]);
+  const { addToCart } = useCart();
 
   if (!product) {
     notFound();
   }
+
+  const handleAddToCart = () => {
+    addToCart(product, 1, selectedSize, selectedColor);
+  };
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -124,7 +129,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <Separator />
           
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button size="lg" className="flex-grow" disabled={product.stock === 0}>
+            <Button size="lg" className="flex-grow" disabled={product.stock === 0} onClick={handleAddToCart}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               Add to Cart
             </Button>

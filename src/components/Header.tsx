@@ -14,8 +14,11 @@ import {
   LayoutGrid,
   ShoppingBag,
 } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { Badge } from './ui/badge';
 
 export default function Header() {
+  const { itemCount } = useCart();
   const navLinks = [
     { href: '/', label: 'Home', icon: <LayoutGrid className="h-5 w-5" /> },
     { href: '/products', label: 'Products', icon: <ShoppingBag className="h-5 w-5" />},
@@ -59,7 +62,8 @@ export default function Header() {
 
         <nav className="hidden md:flex items-center gap-2">
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/cart">
+            <Link href="/cart" className="relative">
+              {itemCount > 0 && <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-1">{itemCount}</Badge>}
               <ShoppingCart />
               <span className="sr-only">Shopping Cart</span>
             </Link>

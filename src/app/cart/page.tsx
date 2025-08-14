@@ -1,22 +1,19 @@
-import { products } from '@/lib/data';
-import type { CartItem } from '@/lib/types';
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Trash2, Plus, Minus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-
-const cartItems: CartItem[] = [
-  { product: products[0], quantity: 1, selectedColor: 'Space Gray', selectedSize: '15-inch' },
-  { product: products[1], quantity: 2, selectedColor: 'Blue', selectedSize: 'M' },
-];
-
-const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-const shipping = 5.00;
-const total = subtotal + shipping;
+import { useCart } from '@/context/CartContext';
 
 export default function CartPage() {
+  const { cartItems, removeFromCart, updateQuantity } = useCart();
+  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const shipping = cartItems.length > 0 ? 5.00 : 0;
+  const total = subtotal + shipping;
+
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold font-headline mb-8">Your Shopping Cart</h1>
@@ -52,18 +49,18 @@ export default function CartPage() {
                       {item.selectedSize && `, Size: ${item.selectedSize}`}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
-                        <Button variant="outline" size="icon" className="h-8 w-8">
+                        <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}>
                             <Minus className="h-4 w-4" />
                         </Button>
                         <span className="font-bold w-10 text-center">{item.quantity}</span>
-                         <Button variant="outline" size="icon" className="h-8 w-8">
+                         <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => updateQuantity(item.product.id, item.quantity + 1)}>
                             <Plus className="h-4 w-4" />
                         </Button>
                     </div>
                   </div>
                   <div className="text-right flex flex-col items-end h-full justify-between">
                     <p className="font-bold text-lg">${(item.product.price * item.quantity).toFixed(2)}</p>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => removeFromCart(item.product.id)}>
                         <Trash2 className="h-5 w-5" />
                         <span className="sr-only">Remove item</span>
                     </Button>
