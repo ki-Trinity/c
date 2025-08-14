@@ -51,11 +51,10 @@ export default function ProductCard({ product, flashSale = false }: ProductCardP
         {flashSale && (
           <Badge className="absolute top-2 left-2 bg-destructive text-destructive-foreground">20% OFF</Badge>
         )}
-        {product.stock < 10 && product.stock > 0 && (
-          <Badge variant="destructive" className="absolute top-2 right-2">Low Stock</Badge>
-        )}
-        {product.stock === 0 && (
+        {product.stock === 0 ? (
           <Badge variant="outline" className="absolute top-2 right-2 bg-black text-white">Out of Stock</Badge>
+        ) : product.stock < 10 && (
+          <Badge variant="destructive" className="absolute top-2 right-2">Low Stock</Badge>
         )}
       </CardHeader>
       <CardContent className="p-4 flex-grow">

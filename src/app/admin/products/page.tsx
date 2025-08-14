@@ -49,7 +49,21 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import type { Product } from "@/lib/types";
+
+const getStatusVariant = (status: Product['status']) => {
+    switch (status) {
+        case "Approved":
+            return "default";
+        case "Pending":
+            return "secondary";
+        case "Rejected":
+            return "destructive";
+        default:
+            return "outline";
+    }
+}
 
 export default function ProductsPage() {
   return (
@@ -238,13 +252,13 @@ export default function ProductsPage() {
                     {product.name}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={product.stock > 0 ? "default" : "outline"}>{product.stock > 0 ? 'In Stock' : 'Out of Stock'}</Badge>
+                    <Badge variant={getStatusVariant(product.status)}>{product.status}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     ${product.price.toFixed(2)}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {product.stock}
+                    {product.stock > 0 ? product.stock : 'Out of Stock'}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     2023-07-12 10:42 AM
@@ -263,6 +277,13 @@ export default function ProductsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        {product.status === 'Pending' && (
+                            <>
+                                <DropdownMenuItem>Approve</DropdownMenuItem>
+                                <DropdownMenuItem className="text-destructive">Reject</DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                            </>
+                        )}
                         <DropdownMenuItem asChild><Link href={`/admin/products/${product.id}/edit`}>Edit</Link></DropdownMenuItem>
                          <AlertDialog>
                             <AlertDialogTrigger asChild>

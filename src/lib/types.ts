@@ -32,6 +32,7 @@ export interface Product {
   rating: number;
   reviews: number;
   productReviews?: Review[];
+  status: 'Approved' | 'Pending' | 'Rejected';
 }
 
 export interface Category {
