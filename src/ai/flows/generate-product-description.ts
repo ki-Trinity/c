@@ -16,7 +16,9 @@ const GenerateProductDescriptionInputSchema = z.object({
     .string()
     .describe('Keywords related to the product, separated by commas.'),
   summary: z.string().describe('A brief summary of the product.'),
-  type: z.enum(['title', 'description']).describe('The type of content to generate: title or description.'),
+  type: z
+    .enum(['title', 'description'])
+    .describe('The type of content to generate: title or description.'),
 });
 export type GenerateProductDescriptionInput = z.infer<
   typeof GenerateProductDescriptionInputSchema
@@ -59,7 +61,7 @@ const generateProductDescriptionFlow = ai.defineFlow(
     inputSchema: GenerateProductDescriptionInputSchema,
     outputSchema: GenerateProductDescriptionOutputSchema,
   },
-  async input => {
+  async (input) => {
     const {output} = await prompt(input);
     return output!;
   }

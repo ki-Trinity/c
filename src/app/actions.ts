@@ -9,7 +9,7 @@ export async function generateProductDescriptionAction(
     const result = await generateProductDescription(input);
     return { success: true, data: result };
   } catch (error) {
-    console.error("Error generating product description:", error);
+    console.error("Error generating product content:", error);
     if (error instanceof Error) {
         return { success: false, error: error.message };
     }

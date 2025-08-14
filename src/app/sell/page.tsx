@@ -3,10 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { categories } from "@/lib/data";
 import { UploadCloud } from "lucide-react";
 import GenerateDescription from "@/components/GenerateDescription";
+import GenerateTitle from "@/components/GenerateTitle";
 
 export default function SellPage() {
   return (
@@ -17,6 +17,9 @@ export default function SellPage() {
           <CardDescription>Fill out the details below to put your product up for sale.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
+          
+          <GenerateTitle />
+          
           <div className="space-y-2">
             <Label htmlFor="product-name" className="text-lg font-semibold">Product Name</Label>
             <Input id="product-name" placeholder="e.g., Hand-crafted Leather Wallet" />
