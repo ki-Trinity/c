@@ -61,5 +61,6 @@ export interface Order {
   date: string;
   items: CartItem[];
   total: number;
+  shipping: number;
   status: 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
 }

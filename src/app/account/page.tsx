@@ -18,6 +18,7 @@ const orders: Order[] = [
         date: "2024-05-15",
         items: [{product: products[0], quantity: 1}],
         total: 1299.99,
+        shipping: 5.00,
         status: 'Delivered'
     },
     {
@@ -25,6 +26,7 @@ const orders: Order[] = [
         date: "2024-05-10",
         items: [{product: products[2], quantity: 1}, {product: products[5], quantity: 2}],
         total: 579.48,
+        shipping: 5.00,
         status: 'Shipped'
     }
 ]
