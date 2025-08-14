@@ -45,6 +45,7 @@ export default function ProductCard({ product, flashSale = false }: ProductCardP
             width={600}
             height={400}
             className="w-full h-48 object-cover"
+            data-ai-hint="product image"
           />
         </Link>
         {flashSale && (
@@ -65,7 +66,7 @@ export default function ProductCard({ product, flashSale = false }: ProductCardP
         </CardTitle>
         <StarRating rating={product.rating} reviews={product.reviews} />
       </CardContent>
-      <CardFooter className="p-4 flex justify-between items-center">
+      <CardFooter className="p-4 flex justify-between items-center mt-auto">
         <div className="flex items-baseline gap-2">
           <p className={`text-xl font-bold ${flashSale ? 'text-destructive' : 'text-primary'}`}>
             ${discountedPrice.toFixed(2)}

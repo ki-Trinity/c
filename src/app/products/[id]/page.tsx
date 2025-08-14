@@ -80,6 +80,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                         width={800}
                         height={800}
                         className="w-full h-auto aspect-square object-cover"
+                        data-ai-hint="product image"
                         />
                     </CarouselItem>
                     ))}
@@ -92,11 +93,11 @@ export default function ProductPage({ params }: { params: { id: string } }) {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl md:text-4xl font-bold font-headline">{product.name}</h1>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 flex-wrap">
               <StarRating rating={product.rating} reviews={product.reviews} />
               <Separator orientation="vertical" className="h-5" />
               <Badge variant={product.stock > 0 ? "secondary" : "destructive"}>
-                {product.stock > 0 ? `In Stock (${product.stock})` : 'Out of Stock'}
+                {product.stock > 0 ? `In Stock (${product.stock} available)` : 'Out of Stock'}
               </Badge>
             </div>
             <p className="text-4xl font-bold text-primary mt-2">${product.price.toFixed(2)}</p>
@@ -107,7 +108,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           {product.variants.size && product.variants.size.length > 0 && (
             <div className="flex flex-col gap-3">
               <h3 className="font-semibold text-lg">Size</h3>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 {product.variants.size.map((size) => (
                   <Button key={size} variant={selectedSize === size ? 'default' : 'outline'} onClick={() => setSelectedSize(size)}>
                     {size}
@@ -120,7 +121,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           {product.variants.color && product.variants.color.length > 0 && (
             <div className="flex flex-col gap-3">
               <h3 className="font-semibold text-lg">Color</h3>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 {product.variants.color.map((color) => (
                   <Button key={color} variant={selectedColor === color ? 'default' : 'outline'} onClick={() => setSelectedColor(color)}>
                     {color}
@@ -144,12 +145,12 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           </div>
 
           <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
                 <ShieldCheck className="h-6 w-6 text-primary" />
                 <p className="font-semibold">Seller: {product.seller.name}</p>
                 <StarRating rating={product.seller.rating} reviews={product.seller.reviews} />
             </div>
-             <div className="flex items-center gap-3">
+             <div className="flex items-center gap-3 flex-wrap">
                 <Tag className="h-6 w-6 text-primary" />
                 <p>Category: <Badge variant="outline">{product.category}</Badge> / <Badge variant="outline">{product.subcategory}</Badge></p>
             </div>
