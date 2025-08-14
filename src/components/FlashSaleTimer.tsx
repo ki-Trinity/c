@@ -3,9 +3,9 @@
 import { useState, useEffect } from 'react';
 
 const calculateTimeLeft = () => {
-    const now = new Date();
-    // Set the end date to 3 days from the first render
-    const endDate = new Date(new Date().setDate(now.getDate() + 3));
+    // Set the end date to 3 days from when the component first renders on the client
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + 3);
 
     const difference = +endDate - +new Date();
     let timeLeft: { [key: string]: number } = {};
@@ -29,20 +29,34 @@ export default function FlashSaleTimer() {
         // Set initial time left on client-side to avoid hydration mismatch
         setTimeLeft(calculateTimeLeft());
 
-        const timer = setTimeout(() => {
+        const timer = setInterval(() => {
             setTimeLeft(calculateTimeLeft());
         }, 1000);
 
-        return () => clearTimeout(timer);
-    });
+        // Cleanup the interval on component unmount
+        return () => clearInterval(timer);
+    }, []);
 
+    // Display a placeholder while waiting for client-side hydration
     if (timeLeft === null) {
         return (
-            <div className="flex items-center gap-2 font-mono text-lg font-semibold">
-                <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch] text-center">--</div>
-                <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch] text-center">--</div>
-                <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch] text-center">--</div>
-                <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch] text-center">--</div>
+            <div className="flex items-start gap-3 font-mono text-lg font-semibold">
+                 <div className="text-center">
+                    <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch]">--</div>
+                    <span className="text-xs text-muted-foreground">DAYS</span>
+                </div>
+                <div className="text-center">
+                    <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch]">--</div>
+                    <span className="text-xs text-muted-foreground">HOURS</span>
+                </div>
+                <div className="text-center">
+                    <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch]">--</div>
+                    <span className="text-xs text-muted-foreground">MINUTES</span>
+                </div>
+                <div className="text-center">
+                    <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch]">--</div>
+                    <span className="text-xs text-muted-foreground">SECONDS</span>
+                </div>
             </div>
         );
     }
@@ -50,10 +64,6 @@ export default function FlashSaleTimer() {
     const timerComponents: JSX.Element[] = [];
 
     Object.keys(timeLeft).forEach((interval) => {
-        if (!timeLeft[interval] && timeLeft[interval] !== 0) {
-            return;
-        }
-
         timerComponents.push(
             <div key={interval} className="text-center">
                 <div className="bg-primary text-primary-foreground p-2 rounded-lg min-w-[4ch]">
