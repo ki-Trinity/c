@@ -1,10 +1,14 @@
 
+'use client';
+
 import Link from "next/link";
 import {
   CircleUser,
   Menu,
   Package2,
   Search,
+  ArrowUpRight,
+  MoreHorizontal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +37,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const orders = [
     {
@@ -41,6 +46,7 @@ const orders = [
         date: "2023-06-23",
         status: "Fulfilled",
         total: "$250.00",
+        email: "liam@example.com",
     },
     {
         order: "ORD-002",
@@ -48,6 +54,7 @@ const orders = [
         date: "2023-06-24",
         status: "Declined",
         total: "$150.00",
+        email: "olivia@example.com",
     },
     {
         order: "ORD-003",
@@ -55,6 +62,7 @@ const orders = [
         date: "2023-06-25",
         status: "Fulfilled",
         total: "$350.00",
+        email: "noah@example.com",
     },
     {
         order: "ORD-004",
@@ -62,8 +70,22 @@ const orders = [
         date: "2023-06-26",
         status: "Pending",
         total: "$450.00",
+        email: "emma@example.com",
     },
 ];
+
+const getStatusVariant = (status: string) => {
+    switch (status) {
+        case "Fulfilled":
+            return "default";
+        case "Pending":
+            return "secondary";
+        case "Declined":
+            return "destructive";
+        default:
+            return "outline";
+    }
+}
 
 export default function OrdersPage() {
   return (
@@ -155,7 +177,7 @@ export default function OrdersPage() {
               >
                 Customers
               </Link>
-              <Link
+               <Link
                 href="/admin/categories"
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -199,39 +221,77 @@ export default function OrdersPage() {
           </DropdownMenu>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <Card>
-            <CardHeader>
-                <CardTitle>Orders</CardTitle>
-                <CardDescription>Manage your orders and view their details.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Order</TableHead>
-                            <TableHead>Customer</TableHead>
-                            <TableHead className="hidden md:table-cell">Date</TableHead>
-                            <TableHead className="hidden md:table-cell">Status</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {orders.map((order) => (
-                        <TableRow key={order.order}>
-                            <TableCell className="font-medium">{order.order}</TableCell>
-                            <TableCell>{order.customer}</TableCell>
-                            <TableCell className="hidden md:table-cell">{order.date}</TableCell>
-                            <TableCell className="hidden md:table-cell">
-                                <Badge variant={order.status === "Fulfilled" ? "default" : "outline"}>{order.status}</Badge>
-                            </TableCell>
-                            <TableCell className="text-right">{order.total}</TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </CardContent>
-        </Card>
+      <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+        <Tabs defaultValue="all">
+          <div className="flex items-center">
+            <TabsList>
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="unfulfilled">Unfulfilled</TabsTrigger>
+              <TabsTrigger value="pending">Pending</TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="all">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Orders</CardTitle>
+                    <CardDescription>Manage your orders and view their details.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Customer</TableHead>
+                                <TableHead className="hidden sm:table-cell">Order</TableHead>
+                                <TableHead className="hidden sm:table-cell">Status</TableHead>
+                                <TableHead className="hidden md:table-cell">Date</TableHead>
+                                <TableHead className="text-right">Total</TableHead>
+                                <TableHead>
+                                  <span className="sr-only">Actions</span>
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {orders.map((order) => (
+                            <TableRow key={order.order}>
+                                <TableCell>
+                                    <div className="font-medium">{order.customer}</div>
+                                    <div className="hidden text-sm text-muted-foreground md:inline">
+                                      {order.email}
+                                    </div>
+                                </TableCell>
+                                <TableCell className="hidden sm:table-cell font-medium">{order.order}</TableCell>
+                                <TableCell className="hidden sm:table-cell">
+                                    <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell">{order.date}</TableCell>
+                                <TableCell className="text-right">{order.total}</TableCell>
+                                <TableCell className="text-right">
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button
+                                        aria-haspopup="true"
+                                        size="icon"
+                                        variant="ghost"
+                                      >
+                                        <MoreHorizontal className="h-4 w-4" />
+                                        <span className="sr-only">Toggle menu</span>
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                      <DropdownMenuItem>View Details</DropdownMenuItem>
+                                      <DropdownMenuItem>Mark as Fulfilled</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+           </TabsContent>
+        </Tabs>
       </main>
     </div>
   )
