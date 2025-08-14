@@ -1,3 +1,4 @@
+
 import type { Product, Category, Review } from './types';
 import { Laptop, Shirt, Watch, ToyBrick, Sofa, Dumbbell } from 'lucide-react';
 
