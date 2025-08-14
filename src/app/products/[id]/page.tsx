@@ -241,7 +241,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             </TabsList>
             <TabsContent value="details" className="mt-6">
                 <div className="grid md:grid-cols-2 gap-8">
-                     <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-4">
+                     <div className="rounded-lg border bg-card text-card-foreground p-6 space-y-4">
                         <div className="flex items-center gap-3">
                             <Truck className="h-6 w-6 text-primary" />
                             <div>
@@ -264,7 +264,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                             </div>
                         </div>
                     </div>
-                    <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-3">
+                    <div className="rounded-lg border bg-card text-card-foreground p-6 space-y-3">
                         <div className="flex items-center gap-3 flex-wrap">
                             <ShieldCheck className="h-6 w-6 text-primary" />
                             <p className="font-semibold">Seller: {product.seller.name}</p>

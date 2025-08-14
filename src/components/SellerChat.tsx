@@ -80,4 +80,3 @@ export default function SellerChat({ sellerName }: { sellerName: string }) {
     </div>
   );
 }
-
