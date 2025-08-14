@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Wand2, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -12,13 +11,11 @@ import { generateProductDescriptionAction } from "@/app/actions";
 
 export default function GenerateDescription() {
   const [loading, setLoading] = useState(false);
-  const [generatedDescription, setGeneratedDescription] = useState("");
   const { toast } = useToast();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    setGeneratedDescription("");
     const formData = new FormData(event.currentTarget);
     const keywords = formData.get("keywords") as string;
     const summary = formData.get("summary") as string;
@@ -27,7 +24,10 @@ export default function GenerateDescription() {
     
     setLoading(false);
     if (result.success && result.data) {
-        setGeneratedDescription(result.data.generatedContent);
+        const descriptionInput = document.getElementById('product-description') as HTMLTextAreaElement;
+        if(descriptionInput) {
+            descriptionInput.value = result.data.generatedContent;
+        }
         toast({
             title: "Description generated!",
             description: "Your new product description is ready.",
@@ -55,12 +55,12 @@ export default function GenerateDescription() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="keywords">Product Keywords</Label>
-            <Input id="keywords" name="keywords" placeholder="e.g., leather, handmade, minimalist, bifold" required />
+            <Label htmlFor="desc-keywords">Product Keywords</Label>
+            <Input id="desc-keywords" name="keywords" placeholder="e.g., leather, handmade, minimalist, bifold" required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="summary">Brief Summary</Label>
-            <Input id="summary" name="summary" placeholder="A wallet made from full-grain leather, stitched by hand." required />
+            <Label htmlFor="desc-summary">Brief Summary</Label>
+            <Input id="desc-summary" name="summary" placeholder="A wallet made from full-grain leather, stitched by hand." required />
           </div>
           <Button type="submit" disabled={loading}>
             {loading ? (
@@ -73,18 +73,6 @@ export default function GenerateDescription() {
             )}
           </Button>
         </form>
-        
-        <div className="mt-6 space-y-2">
-            <Label htmlFor="product-description" className="text-lg font-semibold">Product Description</Label>
-            <Textarea
-              id="product-description"
-              name="description"
-              placeholder="Your product description will appear here..."
-              rows={6}
-              value={generatedDescription}
-              onChange={(e) => setGeneratedDescription(e.target.value)}
-            />
-        </div>
       </CardContent>
     </Card>
   );

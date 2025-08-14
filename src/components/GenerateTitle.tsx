@@ -12,13 +12,11 @@ import { generateProductDescriptionAction } from "@/app/actions";
 
 export default function GenerateTitle() {
   const [loading, setLoading] = useState(false);
-  const [generatedTitle, setGeneratedTitle] = useState("");
   const { toast } = useToast();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    setGeneratedTitle("");
     const formData = new FormData(event.currentTarget);
     const keywords = formData.get("keywords") as string;
     const summary = formData.get("summary") as string;
@@ -31,7 +29,6 @@ export default function GenerateTitle() {
         if(productInput) {
             productInput.value = result.data.generatedContent;
         }
-        setGeneratedTitle(result.data.generatedContent);
         toast({
             title: "Title generated!",
             description: "Your new product title is ready.",
@@ -53,7 +50,7 @@ export default function GenerateTitle() {
           AI-Powered Title
         </CardTitle>
         <CardDescription>
-          Provide keywords and a summary to generate a catchy product title.
+          Provide keywords and a summary to generate a catchy product title. The generated title will automatically fill the "Product Name" field.
         </CardDescription>
       </CardHeader>
       <CardContent>

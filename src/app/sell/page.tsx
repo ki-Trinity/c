@@ -7,6 +7,7 @@ import { categories } from "@/lib/data";
 import { UploadCloud } from "lucide-react";
 import GenerateDescription from "@/components/GenerateDescription";
 import GenerateTitle from "@/components/GenerateTitle";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function SellPage() {
   return (
@@ -18,11 +19,21 @@ export default function SellPage() {
         </CardHeader>
         <CardContent className="space-y-8">
           
-          <GenerateTitle />
-          
           <div className="space-y-2">
             <Label htmlFor="product-name" className="text-lg font-semibold">Product Name</Label>
             <Input id="product-name" placeholder="e.g., Hand-crafted Leather Wallet" />
+          </div>
+
+          <GenerateTitle />
+          
+          <div className="space-y-2">
+            <Label htmlFor="product-description" className="text-lg font-semibold">Product Description</Label>
+            <Textarea
+              id="product-description"
+              name="description"
+              placeholder="Describe your product in detail..."
+              rows={6}
+            />
           </div>
 
           <GenerateDescription />
@@ -62,7 +73,7 @@ export default function SellPage() {
                 <Input id="stock" type="number" placeholder="e.g., 100" />
             </div>
              <div className="space-y-2">
-                <Label htmlFor="variants" className="text-lg font-semibold">Variants</Label>
+                <Label htmlFor="variants" className="text-lg font-semibold">Variants (Optional)</Label>
                 <Input id="variants" placeholder="e.g., Small, Medium, Large (comma separated)" />
             </div>
           </div>
