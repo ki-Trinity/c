@@ -12,11 +12,13 @@ import {
   Heart,
   PackagePlus,
   LayoutGrid,
+  ShoppingBag,
 } from 'lucide-react';
 
 export default function Header() {
   const navLinks = [
     { href: '/', label: 'Home', icon: <LayoutGrid className="h-5 w-5" /> },
+    { href: '/products', label: 'Products', icon: <ShoppingBag className="h-5 w-5" />},
     { href: '/sell', label: 'Sell', icon: <PackagePlus className="h-5 w-5" /> },
     { href: '/cart', label: 'Cart', icon: <ShoppingCart className="h-5 w-5" /> },
     { href: '/account/wishlist', label: 'Wishlist', icon: <Heart className="h-5 w-5" /> },
