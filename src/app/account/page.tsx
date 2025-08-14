@@ -1,0 +1,125 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { products, categories } from "@/lib/data";
+import ProductCard from "@/components/ProductCard";
+import type { Order } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+
+const orders: Order[] = [
+    {
+        id: "ORDER-84521",
+        date: "2024-05-15",
+        items: [{product: products[0], quantity: 1}],
+        total: 1299.99,
+        status: 'Delivered'
+    },
+    {
+        id: "ORDER-84520",
+        date: "2024-05-10",
+        items: [{product: products[2], quantity: 1}, {product: products[5], quantity: 2}],
+        total: 579.48,
+        status: 'Shipped'
+    }
+]
+
+const getStatusVariant = (status: Order['status']) => {
+    switch (status) {
+        case 'Delivered': return 'default';
+        case 'Shipped': return 'secondary';
+        case 'Processing': return 'outline';
+        case 'Cancelled': return 'destructive';
+        default: return 'outline';
+    }
+}
+
+export default function AccountPage() {
+    return (
+        <div className="container mx-auto px-4 py-12">
+            <h1 className="text-3xl font-bold font-headline mb-8">My Account</h1>
+            <Tabs defaultValue="profile">
+                <TabsList className="grid w-full grid-cols-3 mb-8">
+                    <TabsTrigger value="profile">Profile</TabsTrigger>
+                    <TabsTrigger value="orders">Orders</TabsTrigger>
+                    <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="profile">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Profile Information</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="name">Full Name</Label>
+                                    <Input id="name" defaultValue="Jane Doe" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">Email Address</Label>
+                                    <Input id="email" type="email" defaultValue="jane.doe@example.com" />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="address">Default Address</Label>
+                                <Input id="address" defaultValue="456 Park Ave, Anytown, USA" />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="contact">Contact Number</Label>
+                                <Input id="contact" defaultValue="(987) 654-3210" />
+                            </div>
+                            <div className="flex justify-end">
+                                <Button>Save Changes</Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                
+                <TabsContent value="orders">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Order History</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            {orders.map(order => (
+                                <div key={order.id} className="border p-4 rounded-lg">
+                                    <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+                                        <div>
+                                            <p className="font-semibold">Order ID: {order.id}</p>
+                                            <p className="text-sm text-muted-foreground">Date: {order.date}</p>
+                                        </div>
+                                        <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                                    </div>
+                                    <Separator className="my-2" />
+                                    <p className="font-semibold">Total: ${order.total.toFixed(2)}</p>
+                                    <Button variant="link" asChild className="p-0 h-auto mt-2">
+                                        <Link href={`/account/orders/${order.id}`}>View Details</Link>
+                                    </Button>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+
+                <TabsContent value="wishlist">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Your Wishlist</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {products.slice(3, 6).map(product => (
+                                    <ProductCard key={product.id} product={product} />
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
+        </div>
+    );
+}

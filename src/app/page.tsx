@@ -1,3 +1,69 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, ChevronDown } from "lucide-react";
+import ProductCard from "@/components/ProductCard";
+import { products, categories } from "@/lib/data";
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="bg-background">
+      <section className="bg-primary/10 py-20 text-center">
+        <div className="container mx-auto px-4">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary-foreground/90 mb-4">
+            Welcome to TradeFlow
+          </h1>
+          <p className="text-lg md:text-xl text-primary-foreground/80 max-w-2xl mx-auto mb-8">
+            Your one-stop marketplace for discovering, buying, and selling unique products.
+          </p>
+          <div className="max-w-xl mx-auto flex items-center gap-2 bg-white p-2 rounded-lg shadow-lg">
+            <Input
+              type="search"
+              placeholder="Search for products, brands, and more..."
+              className="flex-grow border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+            <Button type="submit" className="bg-primary hover:bg-primary/90">
+              <Search className="h-5 w-5 mr-2" />
+              Search
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
+            <h2 className="text-3xl font-bold font-headline text-foreground">Featured Products</h2>
+            <div className="flex items-center gap-4">
+              <span className="text-muted-foreground">Filter by:</span>
+              <Button variant="outline" className="flex items-center gap-2">
+                All Categories <ChevronDown className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {products.slice(0, 8).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+      
+      <section className="py-12 bg-secondary/50">
+        <div className="container mx-auto px-4">
+           <h2 className="text-3xl font-bold font-headline text-center mb-8">Shop by Category</h2>
+           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {categories.map((category) => (
+              <div key={category.id} className="group text-center">
+                <div className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center justify-center aspect-square transition-transform duration-300 group-hover:scale-105 group-hover:shadow-xl">
+                  <div className="text-4xl mb-2 text-primary">{category.icon}</div>
+                  <h3 className="font-semibold text-foreground">{category.name}</h3>
+                </div>
+              </div>
+            ))}
+           </div>
+        </div>
+      </section>
+    </div>
+  );
 }
