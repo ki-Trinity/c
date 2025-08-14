@@ -39,6 +39,29 @@ const getStatusVariant = (status: Order['status']) => {
 }
 
 export default function AccountPage() {
+    const isLoggedIn = false; // Simulate not logged in
+
+    if (!isLoggedIn) {
+        return (
+            <div className="container mx-auto px-4 py-12 flex items-center justify-center min-h-[calc(100vh-16rem)]">
+                <Card className="w-full max-w-md">
+                    <CardHeader className="text-center">
+                        <CardTitle className="text-2xl">Access Your Account</CardTitle>
+                        <CardDescription>Please sign in or create an account to view your details.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-4">
+                        <Button asChild>
+                            <Link href="/login">Sign In</Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link href="/signup">Create Account</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
     return (
         <div className="container mx-auto px-4 py-12">
             <h1 className="text-3xl font-bold font-headline mb-8">My Account</h1>
