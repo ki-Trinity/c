@@ -14,6 +14,9 @@ import {
   ShieldCheck,
   Tag,
   MessageSquare,
+  Truck,
+  Calendar,
+  Undo2,
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +32,7 @@ import { useCart } from '@/context/CartContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import SellerChat from '@/components/SellerChat';
 import { Card, CardContent } from '@/components/ui/card';
+import { useRouter } from 'next/navigation';
 
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
@@ -60,6 +64,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const imageContainerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
  
   useEffect(() => {
     if (!api) {
@@ -85,6 +90,11 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
   const handleAddToCart = () => {
     addToCart(product, 1, selectedSize, selectedColor);
+  };
+
+  const handleBuyNow = () => {
+    addToCart(product, 1, selectedSize, selectedColor);
+    router.push('/checkout');
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -208,14 +218,40 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <Separator />
           
           <div className="flex flex-col sm:flex-row gap-3">
-            <Button size="lg" className="flex-grow" disabled={product.stock === 0} onClick={handleAddToCart}>
+            <Button size="lg" className="flex-grow" disabled={product.stock === 0} onClick={handleBuyNow} >
+              Buy Now
+            </Button>
+             <Button size="lg" variant="secondary" className="flex-grow" disabled={product.stock === 0} onClick={handleAddToCart}>
               <ShoppingCart className="mr-2 h-5 w-5" />
               Add to Cart
             </Button>
             <Button size="lg" variant="outline">
               <Heart className="mr-2 h-5 w-5" />
-              Add to Wishlist
             </Button>
+          </div>
+
+          <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-4">
+            <div className="flex items-center gap-3">
+                <Truck className="h-6 w-6 text-primary" />
+                <div>
+                    <p className="font-semibold">Standard Delivery</p>
+                    <p className="text-sm text-muted-foreground">Est. delivery: 2-4 business days. ($5.00)</p>
+                </div>
+            </div>
+            <div className="flex items-center gap-3">
+                <Calendar className="h-6 w-6 text-primary" />
+                 <div>
+                    <p className="font-semibold">Next-Day Delivery</p>
+                    <p className="text-sm text-muted-foreground">Available for orders placed before 2 PM. ($15.00)</p>
+                </div>
+            </div>
+            <div className="flex items-center gap-3">
+                <Undo2 className="h-6 w-6 text-primary" />
+                 <div>
+                    <p className="font-semibold">Return Policy</p>
+                    <p className="text-sm text-muted-foreground">Free returns within 30 days.</p>
+                </div>
+            </div>
           </div>
 
           <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-3">
