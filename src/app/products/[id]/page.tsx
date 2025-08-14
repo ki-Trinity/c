@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
@@ -11,8 +11,6 @@ import {
   ShoppingCart,
   Star,
   StarHalf,
-  ChevronLeft,
-  ChevronRight,
   ShieldCheck,
   Tag,
   MessageSquare,
@@ -25,10 +23,12 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from '@/components/ui/carousel';
 import { useCart } from '@/context/CartContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import SellerChat from '@/components/SellerChat';
+import { Card, CardContent } from '@/components/ui/card';
 
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
@@ -57,6 +57,26 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const [selectedSize, setSelectedSize] = useState<string | undefined>(product?.variants.size?.[0]);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(product?.variants.color?.[0]);
   const { addToCart } = useCart();
+  const [api, setApi] = useState<CarouselApi>()
+  const [current, setCurrent] = useState(0)
+ 
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    setCurrent(api.selectedScrollSnap())
+ 
+    const handleSelect = (api: CarouselApi) => {
+      setCurrent(api.selectedScrollSnap())
+    }
+
+    api.on("select", handleSelect)
+ 
+    return () => {
+      api.off("select", handleSelect)
+    }
+  }, [api])
 
   if (!product) {
     notFound();
@@ -69,24 +89,45 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid md:grid-cols-2 gap-12 items-start">
-        <div className="w-full">
-            <Carousel className="rounded-lg overflow-hidden shadow-lg">
+        <div className="w-full flex flex-col gap-4">
+            <Carousel setApi={setApi} className="rounded-lg overflow-hidden shadow-lg">
                 <CarouselContent>
                     {product.images.map((img, index) => (
                     <CarouselItem key={index}>
-                        <Image
-                        src={img}
-                        alt={`${product.name} image ${index + 1}`}
-                        width={800}
-                        height={800}
-                        className="w-full h-auto aspect-square object-cover"
-                        data-ai-hint="product image"
-                        />
+                        <Card>
+                            <CardContent className="p-0">
+                                <Image
+                                src={img}
+                                alt={`${product.name} image ${index + 1}`}
+                                width={800}
+                                height={800}
+                                className="w-full h-auto aspect-square object-cover rounded-lg"
+                                data-ai-hint="product image"
+                                />
+                            </CardContent>
+                        </Card>
                     </CarouselItem>
                     ))}
                 </CarouselContent>
                 <CarouselPrevious className="left-4" />
                 <CarouselNext className="right-4" />
+            </Carousel>
+             <Carousel className="w-full max-w-full">
+                <CarouselContent className="-ml-2">
+                    {product.images.map((img, index) => (
+                    <CarouselItem key={index} onMouseDown={() => api?.scrollTo(index)} className="pl-2 basis-1/4 cursor-pointer">
+                       <div className={`p-1 rounded-md ${index === current ? 'ring-2 ring-primary' : ''}`}>
+                         <Image
+                            src={img}
+                            alt={`${product.name} thumbnail ${index + 1}`}
+                            width={200}
+                            height={200}
+                            className="w-full h-auto aspect-square object-cover rounded-md"
+                            />
+                       </div>
+                    </CarouselItem>
+                    ))}
+                </CarouselContent>
             </Carousel>
         </div>
 
