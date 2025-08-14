@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -16,9 +17,12 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Badge } from './ui/badge';
+import { useRouter } from 'next/navigation';
 
 export default function Header() {
   const { itemCount } = useCart();
+  const router = useRouter();
+
   const navLinks = [
     { href: '/', label: 'Home', icon: <LayoutGrid className="h-5 w-5" /> },
     { href: '/products', label: 'Products', icon: <ShoppingBag className="h-5 w-5" />},
@@ -27,6 +31,15 @@ export default function Header() {
     { href: '/account/wishlist', label: 'Wishlist', icon: <Heart className="h-5 w-5" /> },
     { href: '/account', label: 'Account', icon: <User className="h-5 w-5" /> },
   ];
+
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const searchQuery = formData.get('search') as string;
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery)}`);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -49,16 +62,17 @@ export default function Header() {
           <span className="text-xl font-bold text-foreground">TradeFlow</span>
         </Link>
 
-        <div className="hidden md:flex flex-1 max-w-xl mx-4 items-center">
+        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl mx-4 items-center">
           <Input
             type="search"
+            name="search"
             placeholder="Search products..."
             className="rounded-r-none focus-visible:ring-0 focus-visible:ring-offset-0 border-r-0"
           />
           <Button type="submit" className="rounded-l-none" aria-label="Search">
             <Search className="h-5 w-5" />
           </Button>
-        </div>
+        </form>
 
         <nav className="hidden md:flex items-center gap-2">
           <Button variant="ghost" size="icon" asChild>

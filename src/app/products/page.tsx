@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -21,6 +22,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
 
 const StarRatingFilter = ({ selected, onSelect }: { selected: number, onSelect: (rating: number) => void }) => {
     return (
@@ -38,17 +40,28 @@ const StarRatingFilter = ({ selected, onSelect }: { selected: number, onSelect: 
 export default function ProductsPage() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category');
+  const initialSearch = searchParams.get('search');
   
   const [filteredProducts, setFilteredProducts] = useState(products);
   const [sortOption, setSortOption] = useState('popularity');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(initialCategory ? [initialCategory] : []);
   const [priceRange, setPriceRange] = useState([0, 1500]);
   const [rating, setRating] = useState(0);
+  const [searchTerm, setSearchTerm] = useState(initialSearch || '');
 
   const maxPrice = useMemo(() => Math.max(...products.map(p => p.price)), []);
 
   const handleFilterChange = () => {
     let tempProducts = [...products];
+
+    // Search filter
+    if (searchTerm) {
+        tempProducts = tempProducts.filter(p => 
+            p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            p.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            p.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }
 
     // Category filter
     if (selectedCategories.length > 0) {
@@ -87,12 +100,16 @@ export default function ProductsPage() {
   // Call filter change on dependency update
   useEffect(() => {
     handleFilterChange();
-  }, [selectedCategories, priceRange, rating, sortOption]);
+  }, [selectedCategories, priceRange, rating, sortOption, searchTerm]);
 
   useEffect(() => {
     const categoryFromURL = searchParams.get('category');
     if (categoryFromURL && !selectedCategories.includes(categoryFromURL)) {
         setSelectedCategories([categoryFromURL]);
+    }
+    const searchFromURL = searchParams.get('search');
+    if (searchFromURL) {
+      setSearchTerm(searchFromURL);
     }
   }, [searchParams]);
 
@@ -169,6 +186,14 @@ export default function ProductsPage() {
             <main className="lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
                     <p className="text-muted-foreground">{filteredProducts.length} products found</p>
+                    
+                     <Input 
+                        type="search"
+                        placeholder="Search within results..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full sm:w-auto"
+                    />
 
                     <div className="flex items-center gap-4">
                          <div className="lg:hidden">
