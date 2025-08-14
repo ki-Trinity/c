@@ -88,7 +88,11 @@ export default function ProductsPage() {
             tempProducts.sort((a, b) => b.reviews - a.reviews);
             break;
         case 'newest':
-            tempProducts.sort((a, b) => (b.id > a.id ? 1 : -1));
+            // Assuming higher ID means newer
+            tempProducts.sort((a, b) => parseInt(b.id) - parseInt(a.id));
+            break;
+        case 'rating':
+            tempProducts.sort((a, b) => b.rating - a.rating);
             break;
         default:
             break;
@@ -100,6 +104,7 @@ export default function ProductsPage() {
   // Call filter change on dependency update
   useEffect(() => {
     handleFilterChange();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategories, priceRange, rating, sortOption, searchTerm]);
 
   useEffect(() => {
@@ -111,7 +116,7 @@ export default function ProductsPage() {
     if (searchFromURL) {
       setSearchTerm(searchFromURL);
     }
-  }, [searchParams]);
+  }, [searchParams, selectedCategories]);
 
 
   const handleCategoryToggle = (category: string) => {
@@ -219,6 +224,7 @@ export default function ProductsPage() {
                             <SelectContent>
                                 <SelectItem value="popularity">Popularity</SelectItem>
                                 <SelectItem value="newest">Newest</SelectItem>
+                                <SelectItem value="rating">Top Rated</SelectItem>
                                 <SelectItem value="price-asc">Price: Low to High</SelectItem>
                                 <SelectItem value="price-desc">Price: High to Low</SelectItem>
                             </SelectContent>
