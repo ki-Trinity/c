@@ -1,4 +1,4 @@
-import type { Product, Category } from './types';
+import type { Product, Category, Review } from './types';
 import { Laptop, Shirt, Watch, ToyBrick, Sofa, Dumbbell } from 'lucide-react';
 
 export const categories: Category[] = [
@@ -9,6 +9,36 @@ export const categories: Category[] = [
   { id: 'home', name: 'Home & Garden', icon: <Sofa /> },
   { id: 'sports', name: 'Sports', icon: <Dumbbell /> },
 ];
+
+const sampleReviews: Review[] = [
+    {
+        id: '1',
+        reviewerName: 'Alice Johnson',
+        reviewerImage: 'https://placehold.co/40x40.png',
+        rating: 5,
+        title: 'Absolutely fantastic!',
+        comment: 'This is the best product I have ever used. The quality is top-notch and it exceeded all my expectations. Highly recommended!',
+        date: '2024-06-15'
+    },
+    {
+        id: '2',
+        reviewerName: 'Bob Smith',
+        reviewerImage: 'https://placehold.co/40x40.png',
+        rating: 4,
+        title: 'Very good, but not perfect.',
+        comment: 'I really like this product and it does its job well. There is a small room for improvement in the design, but overall, it\'s a great value for the price.',
+        date: '2024-06-12'
+    },
+    {
+        id: '3',
+        reviewerName: 'Charlie Brown',
+        reviewerImage: 'https://placehold.co/40x40.png',
+        rating: 3,
+        title: 'It\'s okay.',
+        comment: 'The product is average. It works as described but didn\'t blow me away. The materials feel a bit cheap for the price point.',
+        date: '2024-06-10'
+    }
+]
 
 export const products: Product[] = [
   {
@@ -24,6 +54,7 @@ export const products: Product[] = [
     stock: 25,
     rating: 4.9,
     reviews: 320,
+    productReviews: sampleReviews,
   },
   {
     id: '2',
@@ -38,6 +69,7 @@ export const products: Product[] = [
     stock: 150,
     rating: 4.6,
     reviews: 540,
+    productReviews: sampleReviews.slice(1),
   },
   {
     id: '3',
@@ -66,6 +98,7 @@ export const products: Product[] = [
     stock: 8,
     rating: 4.9,
     reviews: 650,
+    productReviews: sampleReviews,
   },
   {
     id: '5',

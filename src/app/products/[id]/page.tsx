@@ -33,6 +33,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import SellerChat from '@/components/SellerChat';
 import { Card, CardContent } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ProductReviews from '@/components/ProductReviews';
 
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
@@ -229,57 +231,70 @@ export default function ProductPage({ params }: { params: { id: string } }) {
               <Heart className="mr-2 h-5 w-5" />
             </Button>
           </div>
-
-          <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-4">
-            <div className="flex items-center gap-3">
-                <Truck className="h-6 w-6 text-primary" />
-                <div>
-                    <p className="font-semibold">Standard Delivery</p>
-                    <p className="text-sm text-muted-foreground">Est. delivery: 2-4 business days. ($5.00)</p>
-                </div>
-            </div>
-            <div className="flex items-center gap-3">
-                <Calendar className="h-6 w-6 text-primary" />
-                 <div>
-                    <p className="font-semibold">Next-Day Delivery</p>
-                    <p className="text-sm text-muted-foreground">Available for orders placed before 2 PM. ($15.00)</p>
-                </div>
-            </div>
-            <div className="flex items-center gap-3">
-                <Undo2 className="h-6 w-6 text-primary" />
-                 <div>
-                    <p className="font-semibold">Return Policy</p>
-                    <p className="text-sm text-muted-foreground">Free returns within 30 days.</p>
-                </div>
-            </div>
-          </div>
-
-          <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-3">
-            <div className="flex items-center gap-3 flex-wrap">
-                <ShieldCheck className="h-6 w-6 text-primary" />
-                <p className="font-semibold">Seller: {product.seller.name}</p>
-                <StarRating rating={product.seller.rating} reviews={product.seller.reviews} />
-            </div>
-             <div className="flex items-center gap-3 flex-wrap">
-                <Tag className="h-6 w-6 text-primary" />
-                <p>Category: <Badge variant="outline">{product.category}</Badge> / <Badge variant="outline">{product.subcategory}</Badge></p>
-            </div>
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button variant="link" className="p-0 h-auto">
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        Contact Seller
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Chat with {product.seller.name}</DialogTitle>
-                    </DialogHeader>
-                    <SellerChat sellerName={product.seller.name} />
-                </DialogContent>
-            </Dialog>
-          </div>
         </div>
+      </div>
+      <div className="mt-12">
+        <Tabs defaultValue="details">
+            <TabsList>
+                <TabsTrigger value="details">Product Details</TabsTrigger>
+                <TabsTrigger value="reviews">Reviews ({product.productReviews?.length || 0})</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details" className="mt-6">
+                <div className="grid md:grid-cols-2 gap-8">
+                     <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-4">
+                        <div className="flex items-center gap-3">
+                            <Truck className="h-6 w-6 text-primary" />
+                            <div>
+                                <p className="font-semibold">Standard Delivery</p>
+                                <p className="text-sm text-muted-foreground">Est. delivery: 2-4 business days. ($5.00)</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Calendar className="h-6 w-6 text-primary" />
+                            <div>
+                                <p className="font-semibold">Next-Day Delivery</p>
+                                <p className="text-sm text-muted-foreground">Available for orders placed before 2 PM. ($15.00)</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Undo2 className="h-6 w-6 text-primary" />
+                            <div>
+                                <p className="font-semibold">Return Policy</p>
+                                <p className="text-sm text-muted-foreground">Free returns within 30 days.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="rounded-lg border bg-card text-card-foreground p-4 space-y-3">
+                        <div className="flex items-center gap-3 flex-wrap">
+                            <ShieldCheck className="h-6 w-6 text-primary" />
+                            <p className="font-semibold">Seller: {product.seller.name}</p>
+                            <StarRating rating={product.seller.rating} reviews={product.seller.reviews} />
+                        </div>
+                        <div className="flex items-center gap-3 flex-wrap">
+                            <Tag className="h-6 w-6 text-primary" />
+                            <p>Category: <Badge variant="outline">{product.category}</Badge> / <Badge variant="outline">{product.subcategory}</Badge></p>
+                        </div>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="link" className="p-0 h-auto">
+                                    <MessageSquare className="mr-2 h-4 w-4" />
+                                    Contact Seller
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Chat with {product.seller.name}</DialogTitle>
+                                </DialogHeader>
+                                <SellerChat sellerName={product.seller.name} />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                </div>
+            </TabsContent>
+            <TabsContent value="reviews" className="mt-6">
+                 <ProductReviews reviews={product.productReviews || []} />
+            </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

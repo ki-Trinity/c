@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
 
+export interface Review {
+    id: string;
+    reviewerName: string;
+    reviewerImage: string;
+    rating: number;
+    title: string;
+    comment: string;
+    date: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -20,6 +30,7 @@ export interface Product {
   stock: number;
   rating: number;
   reviews: number;
+  productReviews?: Review[];
 }
 
 export interface Category {
