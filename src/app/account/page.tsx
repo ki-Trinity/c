@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -43,40 +43,66 @@ export default function AccountPage() {
             <h1 className="text-3xl font-bold font-headline mb-8">My Account</h1>
             <Tabs defaultValue="profile">
                 <TabsList className="grid w-full grid-cols-3 mb-8">
-                    <TabsTrigger value="profile">Profile</TabsTrigger>
+                    <TabsTrigger value="profile">Profile & Security</TabsTrigger>
                     <TabsTrigger value="orders">Orders</TabsTrigger>
                     <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="profile">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Profile Information</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="grid sm:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="name">Full Name</Label>
-                                    <Input id="name" defaultValue="Jane Doe" />
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Profile Information</CardTitle>
+                                <CardDescription>Update your personal details here.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="name">Full Name</Label>
+                                        <Input id="name" defaultValue="Jane Doe" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="email">Email Address</Label>
+                                        <Input id="email" type="email" defaultValue="jane.doe@example.com" />
+                                    </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="email">Email Address</Label>
-                                    <Input id="email" type="email" defaultValue="jane.doe@example.com" />
+                                    <Label htmlFor="address">Default Address</Label>
+                                    <Input id="address" defaultValue="456 Park Ave, Anytown, USA" />
                                 </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="address">Default Address</Label>
-                                <Input id="address" defaultValue="456 Park Ave, Anytown, USA" />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="contact">Contact Number</Label>
-                                <Input id="contact" defaultValue="(987) 654-3210" />
-                            </div>
-                            <div className="flex justify-end">
-                                <Button>Save Changes</Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+                                <div className="space-y-2">
+                                    <Label htmlFor="contact">Contact Number</Label>
+                                    <Input id="contact" defaultValue="(987) 654-3210" />
+                                </div>
+                                <div className="flex justify-end">
+                                    <Button>Save Changes</Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                                <CardTitle>Change Password</CardTitle>
+                                <CardDescription>For your security, we recommend choosing a strong password.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <div className="space-y-2">
+                                    <Label htmlFor="current-password">Current Password</Label>
+                                    <Input id="current-password" type="password" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="new-password">New Password</Label>
+                                    <Input id="new-password" type="password" />
+                                </div>
+                                 <div className="space-y-2">
+                                    <Label htmlFor="confirm-password">Confirm New Password</Label>
+                                    <Input id="confirm-password" type="password" />
+                                </div>
+                                <div className="flex justify-end">
+                                    <Button>Update Password</Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </TabsContent>
                 
                 <TabsContent value="orders">
