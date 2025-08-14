@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -24,6 +25,15 @@ export default function SignupPage() {
                     <div className="space-y-2">
                         <Label htmlFor="password">Password</Label>
                         <Input id="password" type="password" required />
+                    </div>
+                    <div className="flex items-center space-x-2">
+                        <Checkbox id="is-seller" />
+                        <label
+                        htmlFor="is-seller"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                        I want to sell products on TradeFlow
+                        </label>
                     </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-4">
