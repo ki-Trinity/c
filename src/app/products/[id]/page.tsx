@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
@@ -59,6 +59,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const { addToCart } = useCart();
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
+  const imageContainerRef = useRef<HTMLDivElement>(null);
  
   useEffect(() => {
     if (!api) {
@@ -86,6 +87,31 @@ export default function ProductPage({ params }: { params: { id: string } }) {
     addToCart(product, 1, selectedSize, selectedColor);
   };
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - left) / width) * 100;
+    const y = ((e.clientY - top) / height) * 100;
+    const img = e.currentTarget.querySelector('img');
+    if (img) {
+      img.style.transformOrigin = `${x}% ${y}%`;
+    }
+  };
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    const img = e.currentTarget.querySelector('img');
+    if (img) {
+      img.style.transform = 'scale(2)';
+    }
+  };
+
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    const img = e.currentTarget.querySelector('img');
+    if (img) {
+      img.style.transform = 'scale(1)';
+      img.style.transformOrigin = 'center center';
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid md:grid-cols-2 gap-12 items-start">
@@ -95,15 +121,22 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                     {product.images.map((img, index) => (
                     <CarouselItem key={index}>
                         <Card>
-                            <CardContent className="p-0">
-                                <Image
-                                src={img}
-                                alt={`${product.name} image ${index + 1}`}
-                                width={800}
-                                height={800}
-                                className="w-full h-auto aspect-square object-cover rounded-lg"
-                                data-ai-hint="product image"
-                                />
+                             <CardContent className="p-0">
+                                <div 
+                                    className="aspect-square relative overflow-hidden rounded-lg cursor-zoom-in"
+                                    onMouseMove={handleMouseMove}
+                                    onMouseEnter={handleMouseEnter}
+                                    onMouseLeave={handleMouseLeave}
+                                >
+                                    <Image
+                                        src={img}
+                                        alt={`${product.name} image ${index + 1}`}
+                                        fill
+                                        className="w-full h-auto object-cover transition-transform duration-300 ease-in-out"
+                                        data-ai-hint="product image"
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                    />
+                                </div>
                             </CardContent>
                         </Card>
                     </CarouselItem>
