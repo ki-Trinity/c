@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   CircleUser,
@@ -208,7 +209,7 @@ export default function CustomersPage() {
                         <TableHead className="hidden xl:table-column">
                         Status
                         </TableHead>
-                        <TableHead className="hidden xl:table-column">
+                        <TableHead className="hidden md:table-cell lg:hidden xl:table-column">
                         Date
                         </TableHead>
                         <TableHead className="text-right">Amount Spent</TableHead>
