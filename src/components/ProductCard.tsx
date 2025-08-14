@@ -8,6 +8,7 @@ import { Badge } from './ui/badge';
 
 interface ProductCardProps {
   product: Product;
+  flashSale?: boolean;
 }
 
 const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
@@ -31,7 +32,9 @@ const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) =>
   );
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, flashSale = false }: ProductCardProps) {
+  const discountedPrice = flashSale ? product.price * 0.8 : product.price;
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
       <CardHeader className="p-0 relative">
@@ -44,6 +47,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-48 object-cover"
           />
         </Link>
+        {flashSale && (
+          <Badge className="absolute top-2 left-2 bg-destructive text-destructive-foreground">20% OFF</Badge>
+        )}
         {product.stock < 10 && product.stock > 0 && (
           <Badge variant="destructive" className="absolute top-2 right-2">Low Stock</Badge>
         )}
@@ -60,7 +66,16 @@ export default function ProductCard({ product }: ProductCardProps) {
         <StarRating rating={product.rating} reviews={product.reviews} />
       </CardContent>
       <CardFooter className="p-4 flex justify-between items-center">
-        <p className="text-xl font-bold text-primary">${product.price.toFixed(2)}</p>
+        <div className="flex items-baseline gap-2">
+          <p className={`text-xl font-bold ${flashSale ? 'text-destructive' : 'text-primary'}`}>
+            ${discountedPrice.toFixed(2)}
+          </p>
+          {flashSale && (
+            <p className="text-sm text-muted-foreground line-through">
+              ${product.price.toFixed(2)}
+            </p>
+          )}
+        </div>
         <Button size="sm" asChild disabled={product.stock === 0}>
           <Link href={`/products/${product.id}`}>
             View Details

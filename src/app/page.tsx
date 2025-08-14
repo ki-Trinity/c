@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown, Clock } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { products, categories } from "@/lib/data";
+import FlashSaleTimer from "@/components/FlashSaleTimer";
 
 export default function Home() {
   return (
@@ -42,13 +43,30 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {products.slice(0, 8).map((product) => (
+            {products.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>
       </section>
       
+      <section className="py-12 bg-accent/30">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
+            <div className="flex items-center gap-3">
+              <Clock className="h-8 w-8 text-primary" />
+              <h2 className="text-3xl font-bold font-headline text-foreground">Flash Sale!</h2>
+            </div>
+            <FlashSaleTimer />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {products.slice(4, 8).map((product) => (
+              <ProductCard key={product.id} product={product} flashSale={true} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="py-12 bg-secondary/50">
         <div className="container mx-auto px-4">
            <h2 className="text-3xl font-bold font-headline text-center mb-8">Shop by Category</h2>
