@@ -13,9 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Star, ListFilter, X } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -26,25 +23,8 @@ import {
 } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-const StarRatingFilter = ({ selected, onSelect }: { selected: number, onSelect: (rating: number) => void }) => {
-    return (
-        <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map(rating => (
-                    <button key={rating} onClick={() => onSelect(rating)} className="flex items-center gap-1 text-sm text-muted-foreground p-1 rounded-md hover:bg-accent">
-                        <Star className={`h-5 w-5 ${selected >= rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
-                    </button>
-                ))}
-            </div>
-            {selected > 0 && (
-                 <Button variant="ghost" size="sm" onClick={() => onSelect(0)}>
-                    Clear
-                </Button>
-            )}
-        </div>
-    )
-}
+import { ListFilter, X } from 'lucide-react';
+import Filters from '@/components/Filters';
 
 export default function ProductsPage() {
   const router = useRouter();
@@ -162,62 +142,6 @@ export default function ProductsPage() {
     setSortOption('popularity');
   }
 
-  const Filters = () => (
-    <div className="space-y-6">
-        <Card>
-             <CardHeader className="flex flex-row items-center justify-between pb-4">
-                <CardTitle>Filters</CardTitle>
-                <Button variant="ghost" size="sm" onClick={clearFilters}>Clear all</Button>
-            </CardHeader>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle>Category</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-                {categories.map(cat => (
-                    <Button
-                        key={cat.id}
-                        variant={selectedCategories.includes(cat.name) ? "secondary" : "ghost"}
-                        className="w-full justify-start"
-                        onClick={() => handleCategoryToggle(cat.name)}
-                    >
-                        {cat.name}
-                    </Button>
-                ))}
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Price Range</CardTitle>
-            </CardHeader>
-            <CardContent className="px-4 pt-4">
-                 <Slider
-                    value={priceRange}
-                    min={0}
-                    max={maxPrice}
-                    step={10}
-                    onValueChange={(value) => setPriceRange(value as [number, number])}
-                />
-                <div className="flex justify-between text-sm text-muted-foreground mt-2">
-                    <span>${priceRange[0]}</span>
-                    <span>${priceRange[1]}</span>
-                </div>
-            </CardContent>
-        </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Rating</CardTitle>
-            </CardHeader>
-            <CardContent>
-               <StarRatingFilter selected={rating} onSelect={setRating} />
-            </CardContent>
-        </Card>
-    </div>
-  );
-
   return (
     <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
@@ -242,7 +166,17 @@ export default function ProductsPage() {
                                 </SheetClose>
                             </SheetHeader>
                             <div className="py-8 overflow-y-auto">
-                                <Filters />
+                                <Filters 
+                                     clearFilters={clearFilters}
+                                     categories={categories}
+                                     selectedCategories={selectedCategories}
+                                     handleCategoryToggle={handleCategoryToggle}
+                                     priceRange={priceRange}
+                                     setPriceRange={setPriceRange}
+                                     maxPrice={maxPrice}
+                                     rating={rating}
+                                     setRating={setRating}
+                                />
                             </div>
                         </SheetContent>
                     </Sheet>
@@ -251,7 +185,17 @@ export default function ProductsPage() {
         </div>
         <div className="grid lg:grid-cols-4 gap-8 items-start">
             <aside className="hidden lg:block lg:col-span-1 sticky top-24">
-                <Filters />
+                 <Filters 
+                    clearFilters={clearFilters}
+                    categories={categories}
+                    selectedCategories={selectedCategories}
+                    handleCategoryToggle={handleCategoryToggle}
+                    priceRange={priceRange}
+                    setPriceRange={setPriceRange}
+                    maxPrice={maxPrice}
+                    rating={rating}
+                    setRating={setRating}
+                />
             </aside>
 
             <main className="lg:col-span-3">
@@ -291,12 +235,15 @@ export default function ProductsPage() {
                         ))}
                     </div>
                 ) : (
-                     <Card>
-                        <CardContent className="p-8 text-center">
-                            <p className="text-xl text-muted-foreground mb-2">No products match your filters.</p>
-                             <Button variant="link" onClick={clearFilters}>Clear filters</Button>
-                        </CardContent>
-                    </Card>
+                     <div className="text-center py-16">
+                        <h3 className="text-xl font-semibold">No Products Found</h3>
+                        <p className="text-muted-foreground mt-2 mb-4">
+                            We couldn&apos;t find any products matching your criteria.
+                        </p>
+                        <Button variant="link" onClick={clearFilters}>
+                            Clear Filters
+                        </Button>
+                    </div>
                 )}
             </main>
         </div>
