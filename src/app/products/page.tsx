@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { products, categories } from '@/lib/data';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
@@ -15,43 +15,89 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Star, ListFilter } from 'lucide-react';
+import { Star, ListFilter, X } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  SheetHeader,
+  SheetTitle,
+  SheetClose
 } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const StarRatingFilter = ({ selected, onSelect }: { selected: number, onSelect: (rating: number) => void }) => {
     return (
-        <div className="flex items-center gap-1">
-            {[5, 4, 3, 2, 1].map(rating => (
-                <button key={rating} onClick={() => onSelect(rating)} className="flex items-center gap-1 text-sm text-muted-foreground p-1 rounded-md hover:bg-accent">
-                    <span>{rating}</span>
-                    <Star className={`h-4 w-4 ${selected >= rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300 fill-gray-300'}`} />
-                </button>
-            ))}
+        <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map(rating => (
+                    <button key={rating} onClick={() => onSelect(rating)} className="flex items-center gap-1 text-sm text-muted-foreground p-1 rounded-md hover:bg-accent">
+                        <Star className={`h-5 w-5 ${selected >= rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                    </button>
+                ))}
+            </div>
+            {selected > 0 && (
+                 <Button variant="ghost" size="sm" onClick={() => onSelect(0)}>
+                    Clear
+                </Button>
+            )}
         </div>
     )
 }
 
 export default function ProductsPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get('category');
-  const initialSearch = searchParams.get('search');
-  
-  const [filteredProducts, setFilteredProducts] = useState(products);
-  const [sortOption, setSortOption] = useState('popularity');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(initialCategory ? [initialCategory] : []);
-  const [priceRange, setPriceRange] = useState([0, 1500]);
-  const [rating, setRating] = useState(0);
-  const [searchTerm, setSearchTerm] = useState(initialSearch || '');
 
-  const maxPrice = useMemo(() => Math.max(...products.map(p => p.price)), []);
+  const maxPrice = useMemo(() => Math.max(...products.map(p => p.price), 1500), []);
 
-  const handleFilterChange = () => {
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(searchParams.getAll('category') || []);
+  const [priceRange, setPriceRange] = useState<[number, number]>([
+    Number(searchParams.get('minPrice')) || 0,
+    Number(searchParams.get('maxPrice')) || maxPrice
+  ]);
+  const [rating, setRating] = useState(Number(searchParams.get('rating')) || 0);
+  const [sortOption, setSortOption] = useState(searchParams.get('sort') || 'popularity');
+
+  const createQueryString = (params: Record<string, any>) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(params)) {
+        if (value === null || value === '' || (Array.isArray(value) && value.length === 0)) {
+            newSearchParams.delete(key);
+        } else if (key === 'category') {
+            newSearchParams.delete('category');
+            value.forEach((cat: string) => newSearchParams.append('category', cat));
+        }
+         else {
+            newSearchParams.set(key, String(value));
+        }
+    }
+    return newSearchParams.toString();
+  };
+
+  useEffect(() => {
+    const params: Record<string, any> = {
+        search: searchTerm || null,
+        category: selectedCategories.length > 0 ? selectedCategories : null,
+        rating: rating > 0 ? rating : null,
+        sort: sortOption !== 'popularity' ? sortOption : null,
+        minPrice: priceRange[0] > 0 ? priceRange[0] : null,
+        maxPrice: priceRange[1] < maxPrice ? priceRange[1] : null,
+    };
+    
+    // Only set price params if they differ from the default
+    if (priceRange[0] === 0) params.minPrice = null;
+    if (priceRange[1] === maxPrice) params.maxPrice = null;
+
+    const queryString = createQueryString(params);
+    router.push(`${pathname}?${queryString}`, { scroll: false });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm, selectedCategories, priceRange, rating, sortOption]);
+
+  const filteredProducts = useMemo(() => {
     let tempProducts = [...products];
 
     // Search filter
@@ -88,7 +134,6 @@ export default function ProductsPage() {
             tempProducts.sort((a, b) => b.reviews - a.reviews);
             break;
         case 'newest':
-            // Assuming higher ID means newer
             tempProducts.sort((a, b) => parseInt(b.id) - parseInt(a.id));
             break;
         case 'rating':
@@ -98,27 +143,9 @@ export default function ProductsPage() {
             break;
     }
 
-    setFilteredProducts(tempProducts);
-  };
+    return tempProducts;
+  }, [searchTerm, selectedCategories, priceRange, rating, sortOption]);
   
-  // Call filter change on dependency update
-  useEffect(() => {
-    handleFilterChange();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategories, priceRange, rating, sortOption, searchTerm]);
-
-  useEffect(() => {
-    const categoryFromURL = searchParams.get('category');
-    if (categoryFromURL && !selectedCategories.includes(categoryFromURL)) {
-        setSelectedCategories([categoryFromURL]);
-    }
-    const searchFromURL = searchParams.get('search');
-    if (searchFromURL) {
-      setSearchTerm(searchFromURL);
-    }
-  }, [searchParams, selectedCategories]);
-
-
   const handleCategoryToggle = (category: string) => {
     setSelectedCategories(prev => 
         prev.includes(category) 
@@ -126,9 +153,23 @@ export default function ProductsPage() {
         : [...prev, category]
     );
   }
+  
+  const clearFilters = () => {
+    setSearchTerm('');
+    setSelectedCategories([]);
+    setPriceRange([0, maxPrice]);
+    setRating(0);
+    setSortOption('popularity');
+  }
 
   const Filters = () => (
     <div className="space-y-6">
+        <Card>
+             <CardHeader className="flex flex-row items-center justify-between pb-4">
+                <CardTitle>Filters</CardTitle>
+                <Button variant="ghost" size="sm" onClick={clearFilters}>Clear all</Button>
+            </CardHeader>
+        </Card>
         <Card>
             <CardHeader>
                 <CardTitle>Category</CardTitle>
@@ -137,7 +178,7 @@ export default function ProductsPage() {
                 {categories.map(cat => (
                     <Button
                         key={cat.id}
-                        variant={selectedCategories.includes(cat.name) ? "default" : "outline"}
+                        variant={selectedCategories.includes(cat.name) ? "secondary" : "ghost"}
                         className="w-full justify-start"
                         onClick={() => handleCategoryToggle(cat.name)}
                     >
@@ -152,12 +193,12 @@ export default function ProductsPage() {
                 <CardTitle>Price Range</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pt-4">
-                <Slider
+                 <Slider
                     value={priceRange}
                     min={0}
                     max={maxPrice}
                     step={10}
-                    onValueChange={setPriceRange}
+                    onValueChange={(value) => setPriceRange(value as [number, number])}
                 />
                 <div className="flex justify-between text-sm text-muted-foreground mt-2">
                     <span>${priceRange[0]}</span>
@@ -180,8 +221,33 @@ export default function ProductsPage() {
   return (
     <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
-            <h1 className="text-4xl font-bold font-headline mb-2">All Products</h1>
-            <p className="text-muted-foreground">Browse our entire collection of curated products.</p>
+            <h1 className="text-4xl font-bold font-headline mb-2">Explore Products</h1>
+            <div className="flex justify-between items-center">
+                 <p className="text-muted-foreground">Find the perfect item from our curated collection.</p>
+                 <div className="lg:hidden">
+                    <Sheet>
+                        <SheetTrigger asChild>
+                        <Button variant="outline" size="icon">
+                            <ListFilter className="h-5 w-5" />
+                            <span className="sr-only">Open filters</span>
+                        </Button>
+                        </SheetTrigger>
+                        <SheetContent side="left">
+                            <SheetHeader className="flex flex-row items-center justify-between border-b pb-4">
+                                <SheetTitle>Filters</SheetTitle>
+                                 <SheetClose asChild>
+                                    <Button variant="ghost" size="icon">
+                                        <X className="h-5 w-5" />
+                                    </Button>
+                                </SheetClose>
+                            </SheetHeader>
+                            <div className="py-8 overflow-y-auto">
+                                <Filters />
+                            </div>
+                        </SheetContent>
+                    </Sheet>
+                </div>
+            </div>
         </div>
         <div className="grid lg:grid-cols-4 gap-8 items-start">
             <aside className="hidden lg:block lg:col-span-1 sticky top-24">
@@ -190,35 +256,18 @@ export default function ProductsPage() {
 
             <main className="lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
-                    <p className="text-muted-foreground">{filteredProducts.length} products found</p>
-                    
-                     <Input 
-                        type="search"
-                        placeholder="Search within results..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full sm:w-auto"
-                    />
-
+                     <div className="w-full sm:max-w-xs">
+                        <Input 
+                            type="search"
+                            placeholder="Search products..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
                     <div className="flex items-center gap-4">
-                         <div className="lg:hidden">
-                            <Sheet>
-                                <SheetTrigger asChild>
-                                <Button variant="outline" size="icon">
-                                    <ListFilter className="h-5 w-5" />
-                                    <span className="sr-only">Open filters</span>
-                                </Button>
-                                </SheetTrigger>
-                                <SheetContent side="left">
-                                    <div className="py-8">
-                                        <h3 className="text-xl font-semibold mb-6">Filters</h3>
-                                        <Filters />
-                                    </div>
-                                </SheetContent>
-                            </Sheet>
-                        </div>
+                        <Label htmlFor="sort" className="hidden sm:block">Sort by:</Label>
                         <Select value={sortOption} onValueChange={setSortOption}>
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[180px]" id="sort">
                                 <SelectValue placeholder="Sort by" />
                             </SelectTrigger>
                             <SelectContent>
@@ -231,6 +280,9 @@ export default function ProductsPage() {
                         </Select>
                     </div>
                 </div>
+                <div className="bg-secondary/30 rounded-lg p-4 mb-6">
+                    <p className="text-sm text-center text-muted-foreground">{filteredProducts.length} products found</p>
+                </div>
 
                 {filteredProducts.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -241,7 +293,8 @@ export default function ProductsPage() {
                 ) : (
                      <Card>
                         <CardContent className="p-8 text-center">
-                            <p className="text-xl text-muted-foreground">No products match your filters.</p>
+                            <p className="text-xl text-muted-foreground mb-2">No products match your filters.</p>
+                             <Button variant="link" onClick={clearFilters}>Clear filters</Button>
                         </CardContent>
                     </Card>
                 )}
