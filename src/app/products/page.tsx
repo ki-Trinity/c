@@ -42,40 +42,46 @@ export default function ProductsPage() {
   const [rating, setRating] = useState(Number(searchParams.get('rating')) || 0);
   const [sortOption, setSortOption] = useState(searchParams.get('sort') || 'popularity');
 
-  const createQueryString = (params: Record<string, any>) => {
-    const newSearchParams = new URLSearchParams(searchParams);
-    for (const [key, value] of Object.entries(params)) {
-        if (value === null || value === '' || (Array.isArray(value) && value.length === 0)) {
-            newSearchParams.delete(key);
-        } else if (key === 'category') {
-            newSearchParams.delete('category');
-            value.forEach((cat: string) => newSearchParams.append('category', cat));
-        }
-         else {
-            newSearchParams.set(key, String(value));
-        }
-    }
-    return newSearchParams.toString();
-  };
-
   useEffect(() => {
-    const params: Record<string, any> = {
-        search: searchTerm || null,
-        category: selectedCategories.length > 0 ? selectedCategories : null,
-        rating: rating > 0 ? rating : null,
-        sort: sortOption !== 'popularity' ? sortOption : null,
-        minPrice: priceRange[0] > 0 ? priceRange[0] : null,
-        maxPrice: priceRange[1] < maxPrice ? priceRange[1] : null,
-    };
-    
-    // Only set price params if they differ from the default
-    if (priceRange[0] === 0) params.minPrice = null;
-    if (priceRange[1] === maxPrice) params.maxPrice = null;
+    const params = new URLSearchParams(searchParams);
 
-    const queryString = createQueryString(params);
-    router.push(`${pathname}?${queryString}`, { scroll: false });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, selectedCategories, priceRange, rating, sortOption]);
+    if (searchTerm) {
+      params.set('search', searchTerm);
+    } else {
+      params.delete('search');
+    }
+    
+    params.delete('category');
+    if (selectedCategories.length > 0) {
+      selectedCategories.forEach(cat => params.append('category', cat));
+    }
+
+    if (rating > 0) {
+      params.set('rating', String(rating));
+    } else {
+      params.delete('rating');
+    }
+
+    if (sortOption && sortOption !== 'popularity') {
+      params.set('sort', sortOption);
+    } else {
+      params.delete('sort');
+    }
+    
+    if (priceRange[0] > 0) {
+      params.set('minPrice', String(priceRange[0]));
+    } else {
+      params.delete('minPrice');
+    }
+
+    if (priceRange[1] < maxPrice) {
+      params.set('maxPrice', String(priceRange[1]));
+    } else {
+      params.delete('maxPrice');
+    }
+
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [searchTerm, selectedCategories, priceRange, rating, sortOption, maxPrice, pathname, router, searchParams]);
 
   const filteredProducts = useMemo(() => {
     let tempProducts = [...products];
