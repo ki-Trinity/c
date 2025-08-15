@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Star, StarHalf } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { Review } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
@@ -23,9 +23,9 @@ const StarRatingDisplay = ({ rating }: { rating: number }) => {
         {[...Array(fullStars)].map((_, i) => (
           <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
         ))}
-        {halfStar && <StarHalf className="h-5 w-5 text-yellow-400 fill-yellow-400" />}
+        {halfStar && <Star key="half" className="h-5 w-5 text-yellow-400 fill-yellow-400" />}
         {[...Array(emptyStars)].map((_, i) => (
-          <Star key={`empty-${i}`} className="h-5 w-5 text-gray-300 fill-gray-300" />
+          <Star key={`empty-${i}`} className="h-5 w-5 text-gray-300" />
         ))}
       </div>
     );
@@ -39,6 +39,7 @@ const StarRatingInput = ({ rating, setRating }: { rating: number; setRating: (ra
                     key={star}
                     className={`h-8 w-8 cursor-pointer ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
                     onClick={() => setRating(star)}
+                    onMouseEnter={() => setRating(star)}
                 />
             ))}
         </div>
@@ -109,7 +110,7 @@ export default function ProductReviews({ reviews }: { reviews: Review[] }) {
                         <p className="text-muted-foreground mt-1">{review.comment}</p>
                     </div>
                 </div>
-                <Separator className="my-6" />
+                {reviews.indexOf(review) < reviews.length - 1 && <Separator className="my-6" />}
                 </div>
             ))}
             </div>

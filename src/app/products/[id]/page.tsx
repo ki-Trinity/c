@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/data';
 import { notFound } from 'next/navigation';
@@ -10,7 +10,6 @@ import {
   Heart,
   ShoppingCart,
   Star,
-  StarHalf,
   ShieldCheck,
   Tag,
   MessageSquare,
@@ -35,28 +34,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProductReviews from '@/components/ProductReviews';
+import StarRating from '@/components/StarRating';
 
-
-const StarRating = ({ rating, reviews }: { rating: number; reviews: number }) => {
-    const fullStars = Math.floor(rating);
-    const halfStar = rating % 1 !== 0;
-    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-  
-    return (
-      <div className="flex items-center gap-2">
-        <div className="flex items-center">
-          {[...Array(fullStars)].map((_, i) => (
-            <Star key={`full-${i}`} className="h-5 w-5 text-yellow-400 fill-yellow-400" />
-          ))}
-          {halfStar && <StarHalf className="h-5 w-5 text-yellow-400 fill-yellow-400" />}
-          {[...Array(emptyStars)].map((_, i) => (
-            <Star key={`empty-${i}`} className="h-5 w-5 text-gray-300 fill-gray-300" />
-          ))}
-        </div>
-        <span className="text-muted-foreground text-sm">({reviews} reviews)</span>
-      </div>
-    );
-  };
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const product = products.find((p) => p.id === params.id);
@@ -65,7 +44,6 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const { addToCart } = useCart();
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
-  const imageContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
  
   useEffect(() => {
@@ -180,7 +158,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl md:text-4xl font-bold font-headline">{product.name}</h1>
             <div className="flex items-center gap-4 flex-wrap">
-              <StarRating rating={product.rating} reviews={product.reviews} />
+              <StarRating rating={product.rating} reviewCount={product.reviews} />
               <Separator orientation="vertical" className="h-5" />
               <Badge variant={product.stock > 0 ? "secondary" : "destructive"}>
                 {product.stock > 0 ? `In Stock (${product.stock} available)` : 'Out of Stock'}
@@ -268,7 +246,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                         <div className="flex items-center gap-3 flex-wrap">
                             <ShieldCheck className="h-6 w-6 text-primary" />
                             <p className="font-semibold">Seller: {product.seller.name}</p>
-                            <StarRating rating={product.seller.rating} reviews={product.seller.reviews} />
+                            <StarRating rating={product.seller.rating} reviewCount={product.seller.reviews} />
                         </div>
                         <div className="flex items-center gap-3 flex-wrap">
                             <Tag className="h-6 w-6 text-primary" />

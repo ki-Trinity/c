@@ -87,6 +87,7 @@ export const products: Product[] = [
     stock: 0,
     rating: 4.8,
     reviews: 180,
+    productReviews: [],
     status: 'Approved',
   },
   {
@@ -118,6 +119,7 @@ export const products: Product[] = [
     stock: 40,
     rating: 4.7,
     reviews: 210,
+    productReviews: sampleReviews.slice(0, 2),
     status: 'Approved',
   },
   {
@@ -133,6 +135,7 @@ export const products: Product[] = [
     stock: 120,
     rating: 4.9,
     reviews: 480,
+    productReviews: [],
     status: 'Rejected',
   },
   {
@@ -148,6 +151,7 @@ export const products: Product[] = [
     stock: 60,
     rating: 4.7,
     reviews: 290,
+    productReviews: sampleReviews.slice(1, 2),
     status: 'Approved',
   },
   {
@@ -163,6 +167,7 @@ export const products: Product[] = [
     stock: 22,
     rating: 4.9,
     reviews: 115,
+    productReviews: [],
     status: 'Pending',
   },
 ];
