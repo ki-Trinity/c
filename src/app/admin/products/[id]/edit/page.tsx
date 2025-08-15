@@ -26,7 +26,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-3xl font-headline">Edit Item</CardTitle>
-          <CardDescription>Update the details below to for your product.</CardDescription>
+          <CardDescription>Update the details below for your product.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
           
