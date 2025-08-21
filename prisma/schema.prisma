@@ -30,15 +30,20 @@ enum PaymentStatus {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  passwordHash  String
-  name          String?
-  role          Role     @default(CUSTOMER)
-  seller        Seller?
-  addresses     Address[]
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String?
+  role         Role      @default(CUSTOMER)
+  seller       Seller?
+  addresses    Address[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  cart         Cart?
+  orders       Order[]
+  reviews      Review[]
+
+  @@index([email], name: "user_email_idx")
 }
 
 model Seller {
@@ -54,13 +59,13 @@ model Seller {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  slug      String    @unique
-  parentId  String?   
-  parent    Category? @relation("CategoryToCategory", fields: [parentId], references: [id])
-  children  Category[] @relation("CategoryToCategory")
-  products  Product[]
+  id       String     @id @default(cuid())
+  name     String     @unique
+  slug     String     @unique
+  parentId String?
+  parent   Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryToCategory")
+  products Product[]
 }
 
 model Product {
@@ -72,7 +77,7 @@ model Product {
   name        String
   slug        String      @unique
   description String
-  price       Decimal     @db.Numeric(12,2)
+  price       Decimal
   currency    String      @default("KES")
   variants    Variant[]
   inventory   Inventory?
@@ -80,6 +85,10 @@ model Product {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   reviews     Review[]
+  cartItems   CartItem[]
+  orders      OrderItem[]
+
+  @@index([slug], map: "idx_product_slug")
 }
 
 model Variant {
@@ -88,7 +97,7 @@ model Variant {
   product   Product @relation(fields: [productId], references: [id])
   name      String
   sku       String  @unique
-  priceDiff Decimal @default(0) @db.Numeric(12,2)
+  priceDiff Decimal @default(0)
 }
 
 model Inventory {
@@ -108,59 +117,60 @@ model Cart {
 }
 
 model CartItem {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   cartId    String
-  cart      Cart     @relation(fields: [cartId], references: [id])
+  cart      Cart    @relation(fields: [cartId], references: [id])
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
-  quantity  Int      @default(1)
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
 }
 
 model Order {
-  id          String        @id @default(cuid())
-  userId      String
-  user        User          @relation(fields: [userId], references: [id])
-  status      OrderStatus   @default(PENDING)
-  items       OrderItem[]
-  total       Decimal       @db.Numeric(12,2)
-  currency    String        @default("KES")
-  addressId   String?
-  address     Address?      @relation(fields: [addressId], references: [id])
-  payment     Payment?
-  createdAt   DateTime      @default(now())
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  status    OrderStatus @default(PENDING)
+  items     OrderItem[]
+  total     Decimal
+  currency  String      @default("KES")
+  addressId String?
+  address   Address?    @relation(fields: [addressId], references: [id])
+  payment   Payment?
+  createdAt DateTime    @default(now())
 }
 
 model OrderItem {
-  id        String   @id @default(cuid())
+  id        String  @id @default(cuid())
   orderId   String
-  order     Order    @relation(fields: [orderId], references: [id])
+  order     Order   @relation(fields: [orderId], references: [id])
   productId String
-  product   Product  @relation(fields: [productId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
   quantity  Int
-  unitPrice Decimal  @db.Numeric(12,2)
+  unitPrice Decimal
 }
 
 model Payment {
-  id         String        @id @default(cuid())
-  orderId    String @unique
-  order      Order         @relation(fields: [orderId], references: [id])
-  status     PaymentStatus @default(INITIATED)
-  provider   String        // e.g., MPESA, CARD
+  id          String        @id @default(cuid())
+  orderId     String        @unique
+  order       Order         @relation(fields: [orderId], references: [id])
+  status      PaymentStatus @default(INITIATED)
+  provider    String // e.g., MPESA, CARD
   providerRef String?
-  amount     Decimal       @db.Numeric(12,2)
-  createdAt  DateTime      @default(now())
+  amount      Decimal
+  createdAt   DateTime      @default(now())
 }
 
 model Address {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  label     String?  // Home, Office
-  phone     String
-  country   String   @default("KE")
-  city      String
-  street    String
-  postal    String?
+  id      String  @id @default(cuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id])
+  label   String? // Home, Office
+  phone   String
+  country String  @default("KE")
+  city    String
+  street  String
+  postal  String?
+  Order   Order[]
 }
 
 model Review {
@@ -173,6 +183,3 @@ model Review {
   comment   String?
   createdAt DateTime @default(now())
 }
-
-@@index([email], map: "idx_user_email")
-@@index([slug], map: "idx_product_slug")
