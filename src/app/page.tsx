@@ -9,7 +9,8 @@ import Link from "next/link";
 export default function Home() {
   return (
     <div className="bg-background">
-      <section className="bg-primary/10 py-20 text-center">
+      //hero section //
+      <section className="bg-primary/50 B py-20 text-center">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary-foreground/90 mb-4">
             Welcome to TradeFlow
@@ -30,8 +31,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="py-12">
+    //
+      <section className="py-12 bg-slate-950">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
             <h2 className="text-3xl font-bold font-headline text-foreground">Featured Products</h2>
@@ -50,8 +51,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-      
-      <section className="py-12 bg-accent/30">
+      //flah sale
+      <section className="py-12 bg-red-600">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
             <div className="flex items-center gap-3">
@@ -67,8 +68,8 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="py-12 bg-secondary/50">
+            //cartegory
+      <section className="py-12 bg-yellow-500">
         <div className="container mx-auto px-4">
            <h2 className="text-3xl font-bold font-headline text-center mb-8">Shop by Category</h2>
            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">

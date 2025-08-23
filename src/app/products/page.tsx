@@ -1,258 +1,175 @@
+"use client";
 
-'use client';
+import { useEffect, useState } from "react";
+import ProductFilters from "./components/ProductFilters";
+import ProductList from "./components/ProductList";
+import ProductSearch from "./components/ProductSearch";
+import ProductSort from "./components/ProductSort";
+import EmptyState from "./components/EmptyState";
+import { Button } from "@/components/ui/button";
 
-import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import { products, categories } from '@/lib/data';
-import ProductCard from '@/components/ProductCard';
-import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetHeader,
-  SheetTitle,
-  SheetClose
-} from '@/components/ui/sheet';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ListFilter, X } from 'lucide-react';
-import Filters from '@/components/Filters';
+// Product type
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  category: string;
+  rating: number;
+  imageUrl: string;
+}
 
 export default function ProductsPage() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOption, setSortOption] = useState("popularity");
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 10000]);
+  const [rating, setRating] = useState<number>(0);
+  const [maxPrice, setMaxPrice] = useState<number>(10000);
 
-  const maxPrice = useMemo(() => Math.max(...products.map(p => p.price), 1500), []);
-
-  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(searchParams.getAll('category') || []);
-  const [priceRange, setPriceRange] = useState<[number, number]>([
-    Number(searchParams.get('minPrice')) || 0,
-    Number(searchParams.get('maxPrice')) || maxPrice
-  ]);
-  const [rating, setRating] = useState(Number(searchParams.get('rating')) || 0);
-  const [sortOption, setSortOption] = useState(searchParams.get('sort') || 'popularity');
-
+  // Fetch products from backend
   useEffect(() => {
-    const params = new URLSearchParams(searchParams);
-
-    if (searchTerm) {
-      params.set('search', searchTerm);
-    } else {
-      params.delete('search');
-    }
-    
-    params.delete('category');
-    if (selectedCategories.length > 0) {
-      selectedCategories.forEach(cat => params.append('category', cat));
-    }
-
-    if (rating > 0) {
-      params.set('rating', String(rating));
-    } else {
-      params.delete('rating');
-    }
-
-    if (sortOption && sortOption !== 'popularity') {
-      params.set('sort', sortOption);
-    } else {
-      params.delete('sort');
-    }
-    
-    if (priceRange[0] > 0) {
-      params.set('minPrice', String(priceRange[0]));
-    } else {
-      params.delete('minPrice');
-    }
-
-    if (priceRange[1] < maxPrice) {
-      params.set('maxPrice', String(priceRange[1]));
-    } else {
-      params.delete('maxPrice');
-    }
-
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [searchTerm, selectedCategories, priceRange, rating, sortOption, maxPrice, pathname, router, searchParams]);
-
-  const filteredProducts = useMemo(() => {
-    let tempProducts = [...products];
-
-    // Search filter
-    if (searchTerm) {
-        tempProducts = tempProducts.filter(p => 
-            p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            p.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            p.seller.name.toLowerCase().includes(searchTerm.toLowerCase())
+    async function fetchProducts() {
+      try {
+        const res = await fetch(
+          process.env.NEXT_PUBLIC_API_URL
+            ? `${process.env.NEXT_PUBLIC_API_URL}/products`
+            : "http://localhost:4000/products"
         );
+        if (!res.ok) throw new Error("Failed to fetch products");
+        const data = await res.json();
+        setProducts(data);
+        setFilteredProducts(data);
+
+        // Extract unique categories
+        const uniqueCategories: string[] = Array.from(
+         new Set(products.map((p) => p.category))
+          );
+
+        setCategories(uniqueCategories);
+
+        // Get max price dynamically
+        const max = Math.max(...data.map((p: Product) => p.price));
+        setMaxPrice(max);
+        setPriceRange([0, max]);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    }
+    fetchProducts();
+  }, []);
+
+  // Filtering logic
+  useEffect(() => {
+    let results = [...products];
+
+    // Search
+    if (searchTerm) {
+      results = results.filter((p) =>
+        p.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
 
-    // Category filter
+    // Categories
     if (selectedCategories.length > 0) {
-        tempProducts = tempProducts.filter(p => selectedCategories.includes(p.category));
+      results = results.filter((p) =>
+        selectedCategories.includes(p.category)
+      );
     }
 
-    // Price filter
-    tempProducts = tempProducts.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
+    // Price range
+    results = results.filter(
+      (p) => p.price >= priceRange[0] && p.price <= priceRange[1]
+    );
 
-    // Rating filter
+    // Rating
     if (rating > 0) {
-        tempProducts = tempProducts.filter(p => p.rating >= rating);
+      results = results.filter((p) => p.rating >= rating);
     }
-    
+
     // Sorting
     switch (sortOption) {
-        case 'price-asc':
-            tempProducts.sort((a, b) => a.price - b.price);
-            break;
-        case 'price-desc':
-            tempProducts.sort((a, b) => b.price - a.price);
-            break;
-        case 'popularity':
-            tempProducts.sort((a, b) => b.reviews - a.reviews);
-            break;
-        case 'newest':
-            tempProducts.sort((a, b) => parseInt(b.id) - parseInt(a.id));
-            break;
-        case 'rating':
-            tempProducts.sort((a, b) => b.rating - a.rating);
-            break;
-        default:
-            break;
+      case "price-asc":
+        results.sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        results.sort((a, b) => b.price - a.price);
+        break;
+      case "rating":
+        results.sort((a, b) => b.rating - a.rating);
+        break;
+      case "newest":
+        results.sort((a, b) => b.id.localeCompare(a.id));
+        break;
+      default:
+        break;
     }
 
-    return tempProducts;
-  }, [searchTerm, selectedCategories, priceRange, rating, sortOption]);
-  
-  const handleCategoryToggle = (category: string) => {
-    setSelectedCategories(prev => 
-        prev.includes(category) 
-        ? prev.filter(c => c !== category)
-        : [...prev, category]
-    );
-  }
-  
+    setFilteredProducts(results);
+  }, [searchTerm, selectedCategories, priceRange, rating, sortOption, products]);
+
+  // Reset filters
   const clearFilters = () => {
-    setSearchTerm('');
+    setSearchTerm("");
     setSelectedCategories([]);
     setPriceRange([0, maxPrice]);
     setRating(0);
-    setSortOption('popularity');
-  }
+    setSortOption("popularity");
+  };
 
   return (
-    <div className="container mx-auto px-4 py-12">
-        <div className="mb-8">
-            <h1 className="text-4xl font-bold font-headline mb-2">Explore Products</h1>
-            <div className="flex justify-between items-center">
-                 <p className="text-muted-foreground">Find the perfect item from our curated collection.</p>
-                 <div className="lg:hidden">
-                    <Sheet>
-                        <SheetTrigger asChild>
-                        <Button variant="outline" size="icon">
-                            <ListFilter className="h-5 w-5" />
-                            <span className="sr-only">Open filters</span>
-                        </Button>
-                        </SheetTrigger>
-                        <SheetContent side="left">
-                            <SheetHeader className="flex flex-row items-center justify-between border-b pb-4">
-                                <SheetTitle>Filters</SheetTitle>
-                                 <SheetClose asChild>
-                                    <Button variant="ghost" size="icon">
-                                        <X className="h-5 w-5" />
-                                    </Button>
-                                </SheetClose>
-                            </SheetHeader>
-                            <div className="py-8 overflow-y-auto">
-                                <Filters 
-                                     clearFilters={clearFilters}
-                                     categories={categories}
-                                     selectedCategories={selectedCategories}
-                                     handleCategoryToggle={handleCategoryToggle}
-                                     priceRange={priceRange}
-                                     setPriceRange={setPriceRange}
-                                     maxPrice={maxPrice}
-                                     rating={rating}
-                                     setRating={setRating}
-                                />
-                            </div>
-                        </SheetContent>
-                    </Sheet>
-                </div>
-            </div>
-        </div>
-        <div className="grid lg:grid-cols-4 gap-8 items-start">
-            <aside className="hidden lg:block lg:col-span-1 sticky top-24">
-                 <Filters 
-                    clearFilters={clearFilters}
-                    categories={categories}
-                    selectedCategories={selectedCategories}
-                    handleCategoryToggle={handleCategoryToggle}
-                    priceRange={priceRange}
-                    setPriceRange={setPriceRange}
-                    maxPrice={maxPrice}
-                    rating={rating}
-                    setRating={setRating}
-                />
-            </aside>
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-3xl font-bold">Products</h1>
+        <Button variant="outline" onClick={clearFilters}>
+          Reset Filters
+        </Button>
+      </div>
 
-            <main className="lg:col-span-3">
-                <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
-                     <div className="w-full sm:max-w-xs">
-                        <Input 
-                            type="search"
-                            placeholder="Search products..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <Label htmlFor="sort" className="hidden sm:block">Sort by:</Label>
-                        <Select value={sortOption} onValueChange={setSortOption}>
-                            <SelectTrigger className="w-[180px]" id="sort">
-                                <SelectValue placeholder="Sort by" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="popularity">Popularity</SelectItem>
-                                <SelectItem value="newest">Newest</SelectItem>
-                                <SelectItem value="rating">Top Rated</SelectItem>
-                                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                                <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <div className="bg-secondary/30 rounded-lg p-4 mb-6">
-                    <p className="text-sm text-center text-muted-foreground">{filteredProducts.length} products found</p>
-                </div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {/* Filters */}
+        <ProductFilters
+          clearFilters={clearFilters}
+          categories={categories}
+          selectedCategories={selectedCategories}
+          handleCategoryToggle={(category: string) =>
+            setSelectedCategories((prev) =>
+              prev.includes(category)
+                ? prev.filter((c) => c !== category)
+                : [...prev, category]
+            )
+          }
+          priceRange={priceRange}
+          setPriceRange={setPriceRange}
+          maxPrice={maxPrice}
+          rating={rating}
+          setRating={setRating}
+        />
 
-                {filteredProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                        {filteredProducts.map(product => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
-                    </div>
-                ) : (
-                     <div className="text-center py-16">
-                        <h3 className="text-xl font-semibold">No Products Found</h3>
-                        <p className="text-muted-foreground mt-2 mb-4">
-                            We couldn&apos;t find any products matching your criteria.
-                        </p>
-                        <Button variant="link" onClick={clearFilters}>
-                            Clear Filters
-                        </Button>
-                    </div>
-                )}
-            </main>
+        {/* Products + Controls */}
+        <div className="lg:col-span-3">
+          <div className="flex items-center justify-between mb-6">
+            <ProductSearch
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+            />
+            <ProductSort
+              sortOption={sortOption}
+              setSortOption={setSortOption}
+            />
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <EmptyState clearFilters={clearFilters} />
+          ) : (
+            <ProductList products={filteredProducts} />
+          )}
         </div>
+      </div>
     </div>
   );
 }
