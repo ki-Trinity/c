@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Create Product</title>
+  </head>
+  <body>
+    <h2>Create Product</h2>
+
+    <form id="productForm">
+      <label>Name:</label>
+      <input type="text" name="name" required /><br /><br />
+
+      <label>Slug:</label>
+      <input type="text" name="slug" required /><br /><br />
+
+      <label>Description:</label>
+      <textarea name="description" required></textarea><br /><br />
+
+      <label>Price:</label>
+      <input type="number" name="price" required /><br /><br />
+
+      <label>Currency:</label>
+      <input type="text" name="currency" value="KES" /><br /><br />
+
+      <label>Seller ID:</label>
+      <input type="text" name="sellerId" required /><br /><br />
+
+      <label>Category ID:</label>
+      <input type="text" name="categoryId" required /><br /><br />
+
+      <label>Image:</label>
+      <input type="file" name="image" /><br /><br />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <h3>Response:</h3>
+    <pre id="response"></pre>
+
+    <script>
+      const form = document.getElementById('productForm');
+      const responseBox = document.getElementById('response');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        try {
+          const res = await fetch('http://localhost:3000/products', {
+            method: 'POST',
+            body: formData,
+          });
+
+          const data = await res.json();
+          responseBox.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          responseBox.textContent = 'Error: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
