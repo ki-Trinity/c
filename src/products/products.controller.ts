@@ -1,6 +1,8 @@
 import {
   Controller,
   Get,
+  Req,
+  
   Post,
   Patch,
   Delete,
@@ -10,43 +12,34 @@ import {
   UseInterceptors,
   Res,
   HttpStatus,
+  HttpCode,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import type { Response } from 'express';
-
+import type { FastifyRequest } from 'fastify';
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   /** Create a new product */
-  @Post()
-  @UseInterceptors(FileInterceptor('image'))
-  async create(
-    @Body() createProductDto: CreateProductDto,
-    @UploadedFile() file: Express.Multer.File,
-    @Res() res: Response,
-  ) {
-    try {
-      const product = await this.productsService.create(createProductDto, file);
-      return res.status(HttpStatus.CREATED).json({
-        status: 'success',
-        message: 'Product created successfully',
-        data: product,
-      });
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'An unexpected error occurred';
-      return res.status(HttpStatus.BAD_REQUEST).json({
-        status: 'error',
-        message: 'Could not create product',
-        error: errorMessage,
-        timestamp: new Date().toISOString(),
-      });
+@Post()
+@HttpCode(HttpStatus.CREATED)
+  async create(@Body() createProductDto: CreateProductDto, @Req() req: FastifyRequest) {
+    const file = await req.file(); // from fastify-multipart
+    let fileObj: Express.Multer.File | undefined;
+
+    if (file) {
+      const buffer = await file.toBuffer();
+      fileObj = {
+        originalname: file.filename,
+        mimetype: file.mimetype,
+        size: buffer.length,
+        buffer,
+      } as Express.Multer.File;
     }
-  }
 
   /** Get all products */
   @Get()

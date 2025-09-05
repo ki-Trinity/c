@@ -18,7 +18,7 @@ export class CreateProductDto {
 
   @IsString({ message: 'Description must be a string' })
   @IsNotEmpty({ message: 'Description is required' })
-  description?: string;
+  description: string;
 
   @IsNumber()
   @Type(() => Number) // ensures "123" from request body is cast to number

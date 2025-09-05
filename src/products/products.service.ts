@@ -1,20 +1,18 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PinoLogger } from 'nestjs-pino';
 import { handlePrismaError } from 'src/common/errors/prisma-errors.util';
+import { UploadService } from './../upload/upload.service';
 @Injectable()
 export class ProductsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly logger: PinoLogger,
+    private readonly UploadService: UploadService,
   ) {
     this.logger.setContext(ProductsService.name);
   }
@@ -26,10 +24,9 @@ export class ProductsService {
       let imageUrl: string | null = null;
 
       if (file) {
-        this.logger.debug('Uploading image to Cloudinary...');
-        const uploaded = await this.cloudinaryService.uploadImage(file);
-        imageUrl = uploaded.secure_url;
-        this.logger.info({ imageUrl }, 'Image uploaded successfully');
+        imageUrl = await this.UploadService.uploadFile(file).then(
+          (res) => res.url,
+        );
       }
 
       const product = await this.prisma.product.create({
